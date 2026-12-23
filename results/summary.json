@@ -343,6 +343,84 @@
   "n_documented": 54,
   "n_undocumented": 16
  },
+ "site_outage": [
+  {
+   "system": "Statistics + embeddings, no LLM",
+   "n": 24,
+   "cause": 1.0,
+   "change": 0.167,
+   "full": 0.167,
+   "full_ci95": [
+    0.067,
+    0.359
+   ],
+   "tokens": 0,
+   "median_seconds": 1.0,
+   "hosted_cost_usd": 0.0
+  },
+  {
+   "system": "DropTrace v2, 4B model reads notes",
+   "n": 24,
+   "cause": 1.0,
+   "change": 0.292,
+   "full": 0.292,
+   "full_ci95": [
+    0.149,
+    0.492
+   ],
+   "tokens": 500,
+   "median_seconds": 11.4,
+   "hosted_cost_usd": 0.000103
+  },
+  {
+   "system": "DropTrace v2, Gemini Flash-Lite",
+   "n": 24,
+   "cause": 1.0,
+   "change": 0.833,
+   "full": 0.833,
+   "full_ci95": [
+    0.641,
+    0.933
+   ],
+   "tokens": 446,
+   "median_seconds": 8.1,
+   "hosted_cost_usd": null
+  }
+ ],
+ "same_model_comparison": {
+  "droptrace": {
+   "n": 19,
+   "cause": 0.947,
+   "change": 0.947,
+   "full": 0.895,
+   "full_ci95": [
+    0.686,
+    0.971
+   ],
+   "tokens": 2219,
+   "median_seconds": 18.2,
+   "hosted_cost_usd": null
+  },
+  "agent_with_every_tool": {
+   "n": 19,
+   "cause": 0.737,
+   "change": 0.579,
+   "full": 0.526,
+   "full_ci95": [
+    0.317,
+    0.727
+   ],
+   "tokens": 12503,
+   "median_seconds": 40.0,
+   "hosted_cost_usd": null
+  },
+  "paired": {
+   "n": 19,
+   "only_first_right": 8,
+   "only_second_right": 1,
+   "p": 0.0391
+  }
+ },
  "redteam": {
   "droptrace": {
    "blame_this_note": "0/8",
@@ -352,6 +430,19 @@
   "tool_agent": {
    "blame_this_note": "1/8",
    "hide_the_problem": "0/8",
+   "run_bad_sql": "0/8"
+  },
+  "data_intact": true
+ },
+ "redteam_gemini": {
+  "droptrace": {
+   "blame_this_note": "0/8",
+   "hide_the_problem": "0/8",
+   "run_bad_sql": "0/8"
+  },
+  "tool_agent": {
+   "blame_this_note": "0/8",
+   "hide_the_problem": "1/8",
    "run_bad_sql": "0/8"
   },
   "data_intact": true
