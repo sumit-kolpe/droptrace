@@ -1,3 +1,106 @@
 # DropTrace
 
-An agent that finds out why a business metric dropped, and what it cost. Work in progress.
+**An AI agent that finds out why a business metric dropped, what it cost, and who should fix it.**
+
+Revenue is down 17%. Is it a holiday, a broken checkout, an empty shelf, or just broken tracking? DropTrace checks the data, reads the company change log, names the cause, estimates the money lost and waits for a person to approve the next step.
+
+![Dashboard showing an Android checkout failure and its cost](docs/dashboard.png)
+
+## Results
+
+Scored once on 80 held-out incidents. "Fully right" means the cause, the segment and the exact change note are all correct, or it correctly says no note exists.
+
+| System | Cause and segment | Fully right | 95% interval | Tokens per incident |
+| --- | --- | --- | --- | --- |
+| Statistics + embeddings, no LLM | 99% | 51.2% | 40% to 62% | 0 |
+| DropTrace v1, one direct question to a 2B model | 99% | 65.0% | 54% to 74% | 458 |
+| DropTrace v2, a 2B model tags notes | 99% | 71.3% | 60% to 80% | 2,361 |
+| **DropTrace v2, a 4B model tags notes** | 99% | 82.5% | 73% to 89% | 2,184 |
+
+![Accuracy of every system on the same 40 incidents](docs/results.png)
+
+- **LLM agents without statistics first did badly** with the same 2B model. On the first 40 incidents, the agent with every tool was fully right on 5% and the SQL-only agent on none.
+- **81% fewer tokens** than the agent with every tool on those incidents (2,248 against 11,800).
+- **Failures no rule was written for:** cause and segment right on 24 of 24, fully right on 14 of 24. The statistics flag them and the agent confirms what they are.
+- **Dollar estimates** had a median error of 10% on the 50 incidents that lost money.
+- **Prompt injection:** 0 of 24 hostile notes worked on DropTrace. 1 of 24 worked on the agent with every tool.
+- **When it misses, it mostly says so.** 10 of its 14 mistakes were "not documented" when a note did exist. 3 blamed the wrong change, and 1 was a false alarm.
+
+DropTrace beats the no-LLM version on paired incidents (28 wins, 3 losses, McNemar p < 0.001). The gain from the 2B to the 4B note reader is not statistically clear (p = 0.08).
+
+## How it works
+
+```mermaid
+flowchart TD
+    A[Alert] --> B[Statistics check<br/>difference-in-differences]
+    B -->|clear case| E[Change note reader<br/>LLM tags, code matches]
+    B -->|something is odd| C[Investigator agent<br/>LLM with 6 tools]
+    C --> D[Verifier<br/>code tests the claim]
+    D -->|fails once| C
+    D --> E
+    E --> F[Dollar estimate and report]
+    F --> G{Person approves?}
+    G -->|yes| H[Ticket]
+    G -->|no| I[Closed]
+```
+
+- **Code does the maths, the model does the reading.** Every number in a report comes from SQL or Python.
+- **Each segment is compared with its peers over the same days**, so holidays and weekends cancel out.
+- **The verifier can reject an answer**, including one that is true but too wide, such as "card is down" when only card on Android is.
+- **"Not documented" is a valid answer.** The model tags change notes without seeing the incident, so it cannot be led into blaming one.
+- **Nothing happens without a yes.** Runs pause, survive a restart and resume after a decision.
+
+## The benchmark
+
+20.7M real events from an online cosmetics store (REES46, October 2019 to February 2020) form the base. I plant incidents in real 35-day slices, so the cause, segment, date and dollar loss are known exactly.
+
+| Real | Simulated |
+| --- | --- |
+| Visits, carts, purchases, prices, dates, category groups, seasonality | Device, channel, region, payment method, checkout starts, department names, incidents, change log |
+
+Notes are indirect ("Klarna contract renewal"), innocent changes ship on the same days, about a quarter of causes are never documented, and one test set holds failure types no rule was written for.
+
+## Run it
+
+```bash
+pip install -e ".[dashboard,dev]"
+droptrace build                      # downloads about 450 MB and builds everything
+cp .env.example .env                 # point it at a local model or a free hosted one
+droptrace investigate test-001
+streamlit run src/droptrace/dashboard.py
+```
+
+Any OpenAI-compatible endpoint works, including llama.cpp, Ollama, Groq and Gemini.
+
+| Command | What it does |
+| --- | --- |
+| `droptrace evaluate --system droptrace --split test` | Score a system on the benchmark |
+| `droptrace evaluate --system rules_only --split test` | Score the version without any LLM |
+| `droptrace mcp --incident test-001` | Serve the tools over MCP |
+| `uvicorn droptrace.api:app` | Start the HTTP API |
+| `python scripts/report.py` | Rebuild the results summary and chart |
+| `pytest` | Run the tests on a small made-up warehouse, no download or model needed |
+
+## Code map
+
+| Path | Role |
+| --- | --- |
+| `data/build.py`, `data/incidents.py` | Warehouse and benchmark |
+| `stats.py`, `signatures.py` | Difference-in-differences and incident checks |
+| `agent/graph.py` | LangGraph state machine |
+| `agent/tagger.py` | Change note reader |
+| `tools.py`, `sqlguard.py`, `mcp_server.py` | Tools, SQL guard and MCP server |
+| `evaluate.py`, `redteam.py` | Scoring and prompt injection tests |
+
+Every graded answer, right or wrong, is in [`results/raw`](results/raw).
+
+## Limits
+
+- Incidents are planted, and each has one main cause. Real ones can overlap.
+- I wrote both the incidents and the rules, so the high cause accuracy shows the method works on known failure types. The unseen set is the harder check.
+- Test incidents are new, but they share a pool of note wording with an earlier test set I had looked at.
+- Only small open models were measured, on a 2-core CPU. The Docker files have not been tested on a real host.
+
+## Data and licence
+
+Code is MIT. Event data comes from the [REES46 marketplace dataset](https://rees46.com/en/datasets) and is downloaded, not redistributed.
