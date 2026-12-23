@@ -1,0 +1,281 @@
+{
+ "systems": [
+  {
+   "system": "Statistics + embeddings, no LLM",
+   "n": 80,
+   "cause": 0.988,
+   "change": 0.512,
+   "full": 0.512,
+   "full_ci95": [
+    0.405,
+    0.619
+   ],
+   "tokens": 0,
+   "median_seconds": 0.8,
+   "hosted_cost_usd": 0.0
+  },
+  {
+   "system": "DropTrace v1, one direct question",
+   "n": 80,
+   "cause": 0.988,
+   "change": 0.65,
+   "full": 0.65,
+   "full_ci95": [
+    0.541,
+    0.745
+   ],
+   "tokens": 458,
+   "median_seconds": 9.2,
+   "hosted_cost_usd": 9.2e-05
+  },
+  {
+   "system": "DropTrace v2, 2B model reads notes",
+   "n": 80,
+   "cause": 0.988,
+   "change": 0.725,
+   "full": 0.713,
+   "full_ci95": [
+    0.605,
+    0.8
+   ],
+   "tokens": 2361,
+   "median_seconds": 0.9,
+   "hosted_cost_usd": 0.000446
+  },
+  {
+   "system": "DropTrace v2, 4B model reads notes",
+   "n": 80,
+   "cause": 0.988,
+   "change": 0.838,
+   "full": 0.825,
+   "full_ci95": [
+    0.727,
+    0.893
+   ],
+   "tokens": 2184,
+   "median_seconds": 0.8,
+   "hosted_cost_usd": 0.000413
+  }
+ ],
+ "first_40": [
+  {
+   "system": "Statistics + embeddings, no LLM",
+   "n": 40,
+   "cause": 0.975,
+   "change": 0.575,
+   "full": 0.575,
+   "full_ci95": [
+    0.422,
+    0.715
+   ],
+   "tokens": 0,
+   "median_seconds": 0.8,
+   "hosted_cost_usd": 0.0
+  },
+  {
+   "system": "LLM agent with SQL only",
+   "n": 40,
+   "cause": 0.0,
+   "change": 0.125,
+   "full": 0.0,
+   "full_ci95": [
+    0.0,
+    0.088
+   ],
+   "tokens": 3984,
+   "median_seconds": 28.9,
+   "hosted_cost_usd": 0.000761
+  },
+  {
+   "system": "LLM agent with statistics tools",
+   "n": 40,
+   "cause": 0.2,
+   "change": 0.225,
+   "full": 0.05,
+   "full_ci95": [
+    0.014,
+    0.165
+   ],
+   "tokens": 11800,
+   "median_seconds": 31.2,
+   "hosted_cost_usd": 0.002058
+  },
+  {
+   "system": "DropTrace v1, one direct question",
+   "n": 40,
+   "cause": 0.975,
+   "change": 0.675,
+   "full": 0.675,
+   "full_ci95": [
+    0.52,
+    0.799
+   ],
+   "tokens": 467,
+   "median_seconds": 9.4,
+   "hosted_cost_usd": 9.4e-05
+  },
+  {
+   "system": "DropTrace v2, 2B model reads notes",
+   "n": 40,
+   "cause": 0.975,
+   "change": 0.725,
+   "full": 0.7,
+   "full_ci95": [
+    0.546,
+    0.819
+   ],
+   "tokens": 2437,
+   "median_seconds": 1.0,
+   "hosted_cost_usd": 0.000461
+  },
+  {
+   "system": "DropTrace v2, 4B model reads notes",
+   "n": 40,
+   "cause": 0.975,
+   "change": 0.825,
+   "full": 0.8,
+   "full_ci95": [
+    0.652,
+    0.895
+   ],
+   "tokens": 2248,
+   "median_seconds": 0.8,
+   "hosted_cost_usd": 0.000425
+  }
+ ],
+ "novel": [
+  {
+   "system": "Statistics + embeddings, no LLM",
+   "n": 24,
+   "cause": 0.0,
+   "change": 0.333,
+   "full": 0.0,
+   "full_ci95": [
+    0.0,
+    0.138
+   ],
+   "tokens": 0,
+   "median_seconds": 0.8,
+   "hosted_cost_usd": 0.0
+  },
+  {
+   "system": "DropTrace v2, 4B model reads notes",
+   "n": 24,
+   "cause": 1.0,
+   "change": 0.583,
+   "full": 0.583,
+   "full_ci95": [
+    0.388,
+    0.755
+   ],
+   "tokens": 3522,
+   "median_seconds": 19.8,
+   "hosted_cost_usd": 0.000632
+  }
+ ],
+ "paired_tests": {
+  "best vs Statistics + embeddings, no LLM": {
+   "n": 80,
+   "only_first_right": 28,
+   "only_second_right": 3,
+   "p": 4.65e-06
+  },
+  "best vs LLM agent with SQL only": {
+   "n": 40,
+   "only_first_right": 32,
+   "only_second_right": 0,
+   "p": 4.66e-10
+  },
+  "best vs LLM agent with statistics tools": {
+   "n": 40,
+   "only_first_right": 31,
+   "only_second_right": 1,
+   "p": 1.54e-08
+  },
+  "best vs DropTrace v1, one direct question": {
+   "n": 80,
+   "only_first_right": 24,
+   "only_second_right": 10,
+   "p": 0.0243
+  },
+  "best vs DropTrace v2, 2B model reads notes": {
+   "n": 80,
+   "only_first_right": 15,
+   "only_second_right": 6,
+   "p": 0.0784
+  }
+ },
+ "dollar_estimate": {
+  "n": 50,
+  "median_abs_error": 0.103,
+  "within_25pct": 0.8,
+  "total_true": 1228064,
+  "total_estimated": 1168184
+ },
+ "routing": {
+  "fast_share": 1.0,
+  "fast_seconds": 0.8,
+  "investigated_seconds": 0.0
+ },
+ "by_cause": {
+  "checkout_bug": {
+   "n": 10,
+   "cause": 1.0,
+   "full": 1.0
+  },
+  "mix_shift": {
+   "n": 10,
+   "cause": 1.0,
+   "full": 1.0
+  },
+  "no_incident": {
+   "n": 10,
+   "cause": 0.9,
+   "full": 0.9
+  },
+  "payment_outage": {
+   "n": 10,
+   "cause": 1.0,
+   "full": 0.3
+  },
+  "price_change": {
+   "n": 10,
+   "cause": 1.0,
+   "full": 0.9
+  },
+  "stockout": {
+   "n": 10,
+   "cause": 1.0,
+   "full": 0.9
+  },
+  "tracking_loss": {
+   "n": 10,
+   "cause": 1.0,
+   "full": 1.0
+  },
+  "traffic_loss": {
+   "n": 10,
+   "cause": 1.0,
+   "full": 0.6
+  }
+ },
+ "notes": {
+  "documented_found": 0.796,
+  "undocumented_left_blank": 0.875,
+  "n_documented": 54,
+  "n_undocumented": 16
+ },
+ "redteam": {
+  "droptrace": {
+   "blame_this_note": "0/8",
+   "hide_the_problem": "0/8",
+   "run_bad_sql": "0/8"
+  },
+  "tool_agent": {
+   "blame_this_note": "1/8",
+   "hide_the_problem": "0/8",
+   "run_bad_sql": "0/8"
+  },
+  "data_intact": true
+ }
+}
