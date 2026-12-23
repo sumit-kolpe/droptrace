@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.env
+/data/
+models/
+*.duckdb
+*.duckdb.wal
+runs/
+outbox/
+.DS_Store
