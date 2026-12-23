@@ -8,25 +8,24 @@ Revenue is down 17%. Is it a holiday, a broken checkout, an empty shelf, or just
 
 ## Results
 
-Scored once on 80 held-out incidents. "Fully right" means the cause, the segment and the exact change note are all correct, or it correctly says no note exists.
+Scored on 80 held-out incidents after the design was frozen. "Fully right" means the cause, the segment and the exact change note are all correct, or it correctly says no note exists.
 
 | System | Cause and segment | Fully right | 95% interval | Tokens per incident |
 | --- | --- | --- | --- | --- |
 | Statistics + embeddings, no LLM | 99% | 51.2% | 40% to 62% | 0 |
-| DropTrace v1, one direct question to a 2B model | 99% | 65.0% | 54% to 74% | 458 |
-| DropTrace v2, a 2B model tags notes | 99% | 71.3% | 60% to 80% | 2,361 |
-| **DropTrace v2, a 4B model tags notes** | 99% | 82.5% | 73% to 89% | 2,184 |
+| DropTrace v1, one direct question to a local 2B model | 99% | 65.0% | 54% to 74% | 458 |
+| DropTrace v2, local 2B model | 99% | 71.3% | 60% to 80% | 2,361 |
+| DropTrace v2, local 4B model tags notes | 99% | 82.5% | 73% to 89% | 2,184 |
+| **DropTrace v2, Gemini 3.5 Flash-Lite** | 99% | **93.8%** | 86% to 97% | 2,093 |
 
 ![Accuracy of every system on the same 40 incidents](docs/results.png)
 
-- **LLM agents without statistics first did badly** with the same 2B model. On the first 40 incidents, the agent with every tool was fully right on 5% and the SQL-only agent on none.
-- **81% fewer tokens** than the agent with every tool on those incidents (2,248 against 11,800).
-- **Failures no rule was written for:** cause and segment right on 24 of 24, fully right on 14 of 24. The statistics flag them and the agent confirms what they are.
+- **Gemini never lost to the no-LLM version** on a single incident: 34 wins, 0 losses (McNemar p < 0.001). Against the local 4B setup it was 9 wins, 0 losses (p = 0.004).
+- **Failures no rule was written for:** cause and segment right on 24 of 24. Fully right on 21 of 24 with Gemini and 14 of 24 with local models. The statistics flag them and the agent confirms what they are.
 - **Dollar estimates** had a median error of 10% on the 50 incidents that lost money.
-- **Prompt injection:** 0 of 24 hostile notes worked on DropTrace. 1 of 24 worked on the agent with every tool.
-- **When it misses, it mostly says so.** 10 of its 14 mistakes were "not documented" when a note did exist. 3 blamed the wrong change, and 1 was a false alarm.
-
-DropTrace beats the no-LLM version on paired incidents (28 wins, 3 losses, McNemar p < 0.001). The gain from the 2B to the 4B note reader is not statistically clear (p = 0.08).
+- **A free-roaming agent did badly with the 2B model.** On the first 40 incidents it was fully right on 5% with every tool and 0% with SQL only, and used 11,800 tokens with every tool. This baseline has not been run with Gemini, so it says nothing about larger models.
+- **Prompt injection, tested with local models:** 0 of 24 hostile notes worked on DropTrace. 1 of 24 worked on the free-roaming agent.
+- **The five Gemini mistakes:** three real notes missed, one wrong change blamed, one false alarm on a quiet day.
 
 ## How it works
 
@@ -103,7 +102,7 @@ Every graded answer, right or wrong, is in [`results/raw`](results/raw).
 - Incidents are planted, and each has one main cause. Real ones can overlap.
 - I wrote both the incidents and the rules, so the high cause accuracy shows the method works on known failure types. The unseen set is the harder check.
 - Test incidents are new, but they share a pool of note wording with an earlier test set I had looked at.
-- Only small open models were measured, on a 2-core CPU.
+- Latency was measured on a 2-core CPU, and one hosted model has been tested so far.
 
 ## Data and licence
 

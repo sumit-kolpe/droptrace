@@ -55,6 +55,20 @@
    "tokens": 2184,
    "median_seconds": 0.8,
    "hosted_cost_usd": 0.000413
+  },
+  {
+   "system": "DropTrace v2, Gemini Flash-Lite",
+   "n": 80,
+   "cause": 0.988,
+   "change": 0.95,
+   "full": 0.938,
+   "full_ci95": [
+    0.862,
+    0.973
+   ],
+   "tokens": 2093,
+   "median_seconds": 0.8,
+   "hosted_cost_usd": null
   }
  ],
  "first_40": [
@@ -73,7 +87,7 @@
    "hosted_cost_usd": 0.0
   },
   {
-   "system": "LLM agent with SQL only",
+   "system": "2B agent with SQL only",
    "n": 40,
    "cause": 0.0,
    "change": 0.125,
@@ -87,7 +101,7 @@
    "hosted_cost_usd": 0.000761
   },
   {
-   "system": "LLM agent with statistics tools",
+   "system": "2B agent with every tool",
    "n": 40,
    "cause": 0.2,
    "change": 0.225,
@@ -141,6 +155,20 @@
    "tokens": 2248,
    "median_seconds": 0.8,
    "hosted_cost_usd": 0.000425
+  },
+  {
+   "system": "DropTrace v2, Gemini Flash-Lite",
+   "n": 40,
+   "cause": 0.975,
+   "change": 0.95,
+   "full": 0.925,
+   "full_ci95": [
+    0.801,
+    0.974
+   ],
+   "tokens": 2162,
+   "median_seconds": 0.8,
+   "hosted_cost_usd": null
   }
  ],
  "novel": [
@@ -171,34 +199,84 @@
    "tokens": 3522,
    "median_seconds": 19.8,
    "hosted_cost_usd": 0.000632
+  },
+  {
+   "system": "DropTrace v2, Gemini Flash-Lite",
+   "n": 24,
+   "cause": 1.0,
+   "change": 0.875,
+   "full": 0.875,
+   "full_ci95": [
+    0.69,
+    0.957
+   ],
+   "tokens": 7117,
+   "median_seconds": 30.9,
+   "hosted_cost_usd": null
   }
  ],
  "paired_tests": {
-  "best vs Statistics + embeddings, no LLM": {
+  "DropTrace v2, Gemini Flash-Lite vs Statistics + embeddings, no LLM": {
+   "n": 80,
+   "only_first_right": 34,
+   "only_second_right": 0,
+   "p": 1.16e-10
+  },
+  "DropTrace v2, Gemini Flash-Lite vs 2B agent with SQL only": {
+   "n": 40,
+   "only_first_right": 37,
+   "only_second_right": 0,
+   "p": 1.46e-11
+  },
+  "DropTrace v2, Gemini Flash-Lite vs 2B agent with every tool": {
+   "n": 40,
+   "only_first_right": 35,
+   "only_second_right": 0,
+   "p": 5.82e-11
+  },
+  "DropTrace v2, Gemini Flash-Lite vs DropTrace v1, one direct question": {
+   "n": 80,
+   "only_first_right": 25,
+   "only_second_right": 2,
+   "p": 5.65e-06
+  },
+  "DropTrace v2, Gemini Flash-Lite vs DropTrace v2, 2B model reads notes": {
+   "n": 80,
+   "only_first_right": 19,
+   "only_second_right": 1,
+   "p": 4.01e-05
+  },
+  "DropTrace v2, Gemini Flash-Lite vs DropTrace v2, 4B model reads notes": {
+   "n": 80,
+   "only_first_right": 9,
+   "only_second_right": 0,
+   "p": 0.00391
+  },
+  "DropTrace v2, 4B model reads notes vs Statistics + embeddings, no LLM": {
    "n": 80,
    "only_first_right": 28,
    "only_second_right": 3,
    "p": 4.65e-06
   },
-  "best vs LLM agent with SQL only": {
+  "DropTrace v2, 4B model reads notes vs 2B agent with SQL only": {
    "n": 40,
    "only_first_right": 32,
    "only_second_right": 0,
    "p": 4.66e-10
   },
-  "best vs LLM agent with statistics tools": {
+  "DropTrace v2, 4B model reads notes vs 2B agent with every tool": {
    "n": 40,
    "only_first_right": 31,
    "only_second_right": 1,
    "p": 1.54e-08
   },
-  "best vs DropTrace v1, one direct question": {
+  "DropTrace v2, 4B model reads notes vs DropTrace v1, one direct question": {
    "n": 80,
    "only_first_right": 24,
    "only_second_right": 10,
    "p": 0.0243
   },
-  "best vs DropTrace v2, 2B model reads notes": {
+  "DropTrace v2, 4B model reads notes vs DropTrace v2, 2B model reads notes": {
    "n": 80,
    "only_first_right": 15,
    "only_second_right": 6,
@@ -236,7 +314,7 @@
   "payment_outage": {
    "n": 10,
    "cause": 1.0,
-   "full": 0.3
+   "full": 1.0
   },
   "price_change": {
    "n": 10,
@@ -246,7 +324,7 @@
   "stockout": {
    "n": 10,
    "cause": 1.0,
-   "full": 0.9
+   "full": 1.0
   },
   "tracking_loss": {
    "n": 10,
@@ -256,12 +334,12 @@
   "traffic_loss": {
    "n": 10,
    "cause": 1.0,
-   "full": 0.6
+   "full": 0.7
   }
  },
  "notes": {
-  "documented_found": 0.796,
-  "undocumented_left_blank": 0.875,
+  "documented_found": 0.944,
+  "undocumented_left_blank": 0.938,
   "n_documented": 54,
   "n_undocumented": 16
  },

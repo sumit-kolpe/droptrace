@@ -10,6 +10,14 @@ on:
       model:
         description: Model name
         default: gemini-3.5-flash-lite
+      system:
+        description: Which system to score
+        type: choice
+        options: [droptrace, tool_agent, sql_agent]
+        default: droptrace
+      incidents:
+        description: How many test incidents to score (80 is all)
+        default: "80"
       requests_per_minute:
         description: Stay under the free limit
         default: "9"
@@ -24,6 +32,8 @@ jobs:
       DROPTRACE_LLM_MODEL: ${{ inputs.model }}
       DROPTRACE_LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
       DROPTRACE_LLM_REASONING_EFFORT: low
+      SYSTEM: ${{ inputs.system }}
+      INCIDENTS: ${{ inputs.incidents }}
       DROPTRACE_LLM_REQUESTS_PER_MINUTE: ${{ inputs.requests_per_minute }}
     steps:
       - uses: actions/checkout@v4
@@ -49,8 +59,10 @@ jobs:
       - if: steps.key.outputs.ready == 'yes'
         run: |
           droptrace check-model
-          droptrace evaluate --system droptrace --split test | tee -a "$GITHUB_STEP_SUMMARY"
-          droptrace evaluate --system droptrace --split novel | tee -a "$GITHUB_STEP_SUMMARY"
+          droptrace evaluate --system "$SYSTEM" --split test --limit "$INCIDENTS" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$SYSTEM" = droptrace ]; then
+            droptrace evaluate --system droptrace --split novel | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
       - if: always() && steps.key.outputs.ready == 'yes'
         uses: actions/upload-artifact@v4
         with:

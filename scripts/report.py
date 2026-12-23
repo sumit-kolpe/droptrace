@@ -13,10 +13,11 @@ RAW = Path("results/raw")
 # Groq list price for GPT-OSS 20B on 7 December 2026, dollars per million tokens. Used as a "what if hosted" price.
 PRICE_IN, PRICE_OUT = 0.17, 0.36
 NAMES = {
-    "rules_only__none": "Statistics + embeddings, no LLM", "sql_agent__gemma4-e2b": "LLM agent with SQL only",
-    "tool_agent__gemma4-e2b": "LLM agent with statistics tools", "verified_agent__gemma4-e2b": "LLM agent + verifier + note reader",
+    "rules_only__none": "Statistics + embeddings, no LLM", "sql_agent__gemma4-e2b": "2B agent with SQL only",
+    "tool_agent__gemma4-e2b": "2B agent with every tool", "verified_agent__gemma4-e2b": "2B agent + verifier + note reader",
     "direct_question__gemma4-e2b": "DropTrace v1, one direct question", "droptrace__gemma4-e2b": "DropTrace v2, 2B model reads notes",
     "droptrace__gemma4-e2b+q35-4b": "DropTrace v2, 4B model reads notes",
+    "droptrace__gemini-3.5-flash-lite": "DropTrace v2, Gemini Flash-Lite",
 }
 
 
@@ -36,12 +37,14 @@ def cost(r) -> float:
     return ((r.get("prompt_tokens", 0) + .9 * tag) * PRICE_IN + (r.get("completion_tokens", 0) + .1 * tag) * PRICE_OUT) / 1e6
 
 
-def score(rs) -> dict:
+def score(rs, key) -> dict:
     n = len(rs)
     k = sum(r["full_ok"] for r in rs)
     return {"n": n, "cause": round(sum(r["cause_ok"] for r in rs) / n, 3), "change": round(sum(r["change_ok"] for r in rs) / n, 3),
             "full": round(k / n, 3), "full_ci95": wilson(k, n), "tokens": round(np.mean([r["tokens"] for r in rs])),
-            "median_seconds": round(float(np.median([r["seconds"] for r in rs])), 1), "hosted_cost_usd": round(float(np.mean([cost(r) for r in rs])), 6)}
+            "median_seconds": round(float(np.median([r["seconds"] for r in rs])), 1), 
+            # The assumed price is for a 20B open model, so it does not apply to Gemini.
+            "hosted_cost_usd": None if "gemini" in key else round(float(np.mean([cost(r) for r in rs])), 6)}
 
 
 def paired(a, b) -> dict:
@@ -59,13 +62,13 @@ def main():
         t, v = rows("test", key), rows("novel", key)
         data[key] = t
         if len(t) == 80:
-            out["systems"].append({"system": name, **score(t)})
+            out["systems"].append({"system": name, **score(t, key)})
         if len(t) >= 40:
-            out["first_40"].append({"system": name, **score(t[:40])})
+            out["first_40"].append({"system": name, **score(t[:40], key)})
         if v:
-            out["novel"].append({"system": name, **score(v)})
-    best = "droptrace__gemma4-e2b+q35-4b"
-    out["paired_tests"] = {f"best vs {NAMES[k]}": paired(data[best], data[k]) for k in NAMES if k != best and data[k]}
+            out["novel"].append({"system": name, **score(v, key)})
+    best = "droptrace__gemini-3.5-flash-lite"
+    out["paired_tests"] = {f"{NAMES[a]} vs {NAMES[k]}": paired(data[a], data[k]) for a in (best, "droptrace__gemma4-e2b+q35-4b") for k in NAMES if k not in (a, best) and data[k]}
     b = data[best]
     money = [r for r in b if r["cause_ok"] and r["lost_true"] > 0]
     err = [abs(r["lost_est"] - r["lost_true"]) / r["lost_true"] for r in money]
@@ -93,7 +96,7 @@ def chart(systems):
     s = sorted(systems, key=lambda x: x["full"])
     fig, ax = plt.subplots(figsize=(9, 4.2))
     y = np.arange(len(s))
-    ax.barh(y, [100 * x["full"] for x in s], color=["#1f6f78" if x["system"].startswith("DropTrace v2, 4B") else "#b8c4c8" for x in s], height=.62)
+    ax.barh(y, [100 * x["full"] for x in s], color=["#1f6f78" if x["system"].startswith("DropTrace v2, Gemini") else "#b8c4c8" for x in s], height=.62)
     for i, x in enumerate(s):
         ax.plot([100 * c for c in x["full_ci95"]], [i, i], color="#333", lw=1.2)
         ax.text(100 * x["full_ci95"][1] + 1.5, i, f"{100 * x['full']:.0f}%", va="center", fontsize=10)
