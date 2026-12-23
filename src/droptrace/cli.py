@@ -14,7 +14,7 @@ def build(dev: int = 40, test: int = 80, novel: int = 24):
     from droptrace.data import incidents as inc
     b.download()
     b.build()
-    for split, n, seed in (("dev", dev, 11), ("test", test, 2027), ("novel", novel, 77)):
+    for split, n, seed in (("dev", dev, 11), ("novel_dev", 16, 501), ("test", test, 4096), ("novel", novel, 808)):
         inc.save(inc.generate(split, n, seed), split)
         typer.echo(f"{split}: {n} incidents")
 

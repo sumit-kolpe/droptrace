@@ -52,6 +52,7 @@ class Tagger:
     def __init__(self, llm: LLM, cache: Path | None = None):
         self.llm, self.path = llm, cache
         self.cache: dict = json.loads(cache.read_text()) if cache and cache.exists() else {}
+        self._counted: set[str] = set()
         self.cold_tokens = 0  # what these tags would cost with an empty cache
 
     def tag(self, change: dict) -> dict:
@@ -66,12 +67,14 @@ class Tagger:
             if self.path:
                 self.path.parent.mkdir(parents=True, exist_ok=True)
                 self.path.write_text(json.dumps(self.cache, indent=1))
-        self.cold_tokens += self.cache[note].get("tokens", 0)
+        if note not in self._counted:
+            self._counted.add(note)
+            self.cold_tokens += self.cache[note].get("tokens", 0)
         return self.cache[note]
 
     def match(self, cause: str, segment: str, onset: str, options: list[dict]) -> dict | None:
-        """Return the change whose tags fit the diagnosis, closest to the start date first."""
+        """Return the change whose tags fit best: exact area first, then closest to the start date."""
         area = AREA_OF_CAUSE[cause]
         wanted = SAME_AREA.get(area, {area})
         fits = [o for o in options if (t := self.tag(o))["segment"] == segment and t["area"] in wanted]
-        return min(fits, key=lambda o: abs((date.fromisoformat(o["day"]) - date.fromisoformat(onset)).days), default=None)
+        return min(fits, key=lambda o: (self.tag(o)["area"] != area, abs((date.fromisoformat(o["day"]) - date.fromisoformat(onset)).days)), default=None)

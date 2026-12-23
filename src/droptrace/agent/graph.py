@@ -18,7 +18,7 @@ from langgraph.types import interrupt
 from droptrace.agent.prompts import ANALYST, INVESTIGATOR, SQL_ONLY, describe
 from droptrace.agent.tagger import AREA_OF_CAUSE, Tagger
 from droptrace.llm import LLM, BudgetExceeded
-from droptrace.signatures import check, rank, surprise
+from droptrace.signatures import check, rank, scope_problem, surprise
 from droptrace.tools import SCHEMAS, Toolbox
 from droptrace.tracing import Trace
 
@@ -93,7 +93,7 @@ class Agent:
                     return {"path": "fast", "diagnosis": d, "verified": True, "objections": [], "revisions": 0,
                             "onset": top.onset if top else state["alert"]["day"],
                             "facts": top.facts if top else ["no segment moved differently from the others"]}
-                hint = f"\n\nAutomatic checks found something unusual: {odd}. Investigate that."
+                hint = f"\n\nAutomatic checks found something unusual: {odd.text}. Check it with scan_segments. If it holds, the cause is other and the segment is {odd.segment}. If not, give the standard cause."
             else:
                 hint = ""
             a = state["alert"]
@@ -143,6 +143,9 @@ class Agent:
         d = state["diagnosis"]
         with self.trace.span("verify", cause=d["cause"], segment=d["segment"]) as s:
             v = check(self.box.evidence, d["cause"], d["segment"])
+            if v.passed and (wide := scope_problem(self.box.evidence, d["cause"], d["segment"])):
+                v.passed = False
+                v.problems.append(wide)
             s["passed"] = v.passed
         out: State = {"verified": v.passed, "facts": v.facts, "objections": v.problems, "onset": v.onset or state["alert"]["day"]}
         if self.cfg.verify and not v.passed and state["revisions"] < self.cfg.max_revisions:

@@ -123,12 +123,20 @@ def check_other(ev: Evidence, segment: str | None) -> Verdict:
     return v
 
 
-def surprise(ev: Evidence, ranked: list[Verdict]) -> str | None:
+@dataclass
+class Surprise:
+    segment: str
+    text: str
+
+
+def surprise(ev: Evidence, ranked: list[Verdict]) -> Surprise | None:
     """Say why the rulebook answer should not be trusted, or None when it looks complete."""
     top = next((v for v in ranked if v.passed), None)
-    for r in ev.a.scan("payment_success", "region"):
-        if r.vs_others_pct <= -MIN_EFFECT and abs(r.z) >= MIN_Z:
-            return f"payment_success fell {r.vs_others_pct:.0f}% in region {r.segment}, which no rule covers"
+    # A region nobody wrote a rule for, if it explains more than the best rule does.
+    for r in sorted(ev.a.scan("payment_success", "region"), key=lambda r: r.vs_others_pct):
+        share = abs(r.vs_others_pct) * ev.rev_share["region"][r.segment]
+        if r.vs_others_pct <= -MIN_EFFECT and abs(r.z) >= MIN_Z and share > max(MIN_KPI_SHARE, top.kpi_share_pct if top else 0):
+            return Surprise(r.segment, f"payment_success fell {r.vs_others_pct:.0f}% in region {r.segment}, which no standard cause covers")
     if top and top.cause in ("checkout_bug", "payment_outage"):
         # A real device or payment failure hits everyone in the segment about equally.
         inner = "payment_method" if top.cause == "checkout_bug" else "device"
@@ -136,7 +144,16 @@ def surprise(ev: Evidence, ranked: list[Verdict]) -> str | None:
         worst = min(rows, key=lambda r: r.vs_others_pct)
         size = abs(worst.vs_others_pct) * ev.rev_share[CAUSE_DIMENSION[top.cause]][top.segment] * ev.rev_share[inner][worst.segment]
         if worst.vs_others_pct <= -45 and abs(worst.z) >= MIN_Z and size >= MIN_KPI_SHARE:
-            return f"inside {top.segment}, almost all of the damage is in {worst.segment} ({worst.vs_others_pct:.0f}% against its peers)"
+            pair = f"{top.segment}+{worst.segment}" if inner == "payment_method" else f"{worst.segment}+{top.segment}"
+            return Surprise(pair, f"inside {top.segment}, almost all of the damage is in {worst.segment} ({worst.vs_others_pct:.0f}% against its peers)")
+    return None
+
+
+def scope_problem(ev: Evidence, cause: str, segment: str | None) -> str | None:
+    """Catch an answer that is partly right but too wide, such as 'card is down' when only card on Android is."""
+    odd = surprise(ev, rank(ev))
+    if odd and cause != "other":
+        return f"this does not describe the damage well: {odd.text}. If your own checks agree, the cause is other and the segment is {odd.segment}"
     return None
 
 

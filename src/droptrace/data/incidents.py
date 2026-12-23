@@ -173,7 +173,7 @@ def generate(split: str, n: int, seed: int) -> list[Scenario]:
     days = [first + timedelta(days=i) for i in range((date(2020, 2, 28) - first).days)]
     out, i = [], 0
     while len(out) < n:
-        kinds = list(NOVEL) if split == "novel" else CAUSES
+        kinds = list(NOVEL) if split.startswith("novel") else CAUSES
         cause = kinds[len(out) % len(kinds)]
         alert = rng.choice(days)
         onset = alert - timedelta(days=rng.randint(2, 5))
@@ -181,7 +181,7 @@ def generate(split: str, n: int, seed: int) -> list[Scenario]:
         seg = rng.choice(NOVEL[cause] if cause in NOVEL else DIMENSIONS[dim]) if dim else None
         if cause == "mix_shift":
             seg = rng.choice(["paid_social", "organic"])
-        severity = round(rng.uniform(.5, .95) if split == 'novel' else rng.uniform(.15, .9), 2)
+        severity = round(rng.uniform(.5, .95) if split.startswith("novel") else rng.uniform(.15, .9), 2)
         bystander = None
         if rng.random() < .5:
             # Either ad traffic that hardly sells, or a shelf price in the smallest department.
