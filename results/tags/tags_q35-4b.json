@@ -1,0 +1,402 @@
+{
+ "Team: Supply\nTitle: Lipstick relaunch gap\nNote: Old lipstick and mascara packs are sold out before the new packs land.": {
+  "area": "stock",
+  "segment": "makeup",
+  "tokens": 482
+ },
+ "Team: Pricing\nTitle: Mascara repriced\nNote: Mascara and lipstick moved up one price tier.": {
+  "area": "price",
+  "segment": "makeup",
+  "tokens": 454
+ },
+ "Team: Supply\nTitle: Tweezers and brushes stuck in customs\nNote: Customs is checking the shipment of brushes and tweezers.": {
+  "area": "stock",
+  "segment": "tools",
+  "tokens": 480
+ },
+ "Team: Data Eng\nTitle: Thank-you page tags moved, phones\nNote: Moved confirmation tags on the small-screen template to lazy load.": {
+  "area": "analytics_events",
+  "segment": "mobile_web",
+  "tokens": 484
+ },
+ "Team: Checkout\nTitle: Small-screen order form\nNote: Safari and Chrome on phones now get the compact order form.": {
+  "area": "ordering_step",
+  "segment": "mobile_web",
+  "tokens": 455
+ },
+ "Team: Privacy\nTitle: ATT prompt wording changed\nNote: New App Tracking Transparency prompt went live.": {
+  "area": "analytics_events",
+  "segment": "ios_app",
+  "tokens": 465
+ },
+ "Team: Merchandising\nTitle: Homepage banner refresh\nNote: Swapped the hero banner for the new season.": {
+  "area": "nothing",
+  "segment": "none",
+  "tokens": 275
+ },
+ "Team: Web Platform\nTitle: Apex domain redirect changed\nNote: Bare domain now redirects through the new edge worker.": {
+  "area": "ordering_step",
+  "segment": "desktop",
+  "tokens": 454
+ },
+ "Team: Growth\nTitle: Merchant Center feed migrated\nNote: Moved the product feed to a new account. Some items are pending review.": {
+  "area": "stock",
+  "segment": "none",
+  "tokens": 488
+ },
+ "Team: Payments\nTitle: Old NVP credentials retired\nNote: Retired the legacy Braintree credentials and moved to the new app id.": {
+  "area": "payment_method",
+  "segment": "card",
+  "tokens": 474
+ },
+ "Team: Pricing\nTitle: Gel polish intro offer ended\nNote: Gel polish went back to its normal shelf price.": {
+  "area": "price",
+  "segment": "nails",
+  "tokens": 485
+ },
+ "Team: Supply\nTitle: Shampoo pallets moved\nNote: Shampoo and conditioner pallets are moving buildings and cannot be picked.": {
+  "area": "stock",
+  "segment": "hair",
+  "tokens": 479
+ },
+ "Team: Web Platform\nTitle: robots.txt tidy-up\nNote: Shortened robots.txt and removed rules nobody could explain.": {
+  "area": "visitor_source",
+  "segment": "organic",
+  "tokens": 476
+ },
+ "Team: Growth\nTitle: TikTok creative paused\nNote: Paused short-video creative until brand review is done.": {
+  "area": "visitor_source",
+  "segment": "paid_social",
+  "tokens": 467
+ },
+ "Team: Web Platform\nTitle: Cleaned up .well-known folder\nNote: Removed old domain association files, including one from Apple.": {
+  "area": "analytics_events",
+  "segment": "desktop",
+  "tokens": 493
+ },
+ "Team: Pricing\nTitle: Brush set tariff increase\nNote: Import tariff on brushes and tweezers was added to the price.": {
+  "area": "price",
+  "segment": "tools",
+  "tokens": 462
+ },
+ "Team: Payments\nTitle: 3-D Secure step-up enabled\nNote: Issuers can now ask for a one-time code on Visa and Mastercard.": {
+  "area": "payment_method",
+  "segment": "card",
+  "tokens": 493
+ },
+ "Team: Checkout\nTitle: Two-column order form live\nNote: Wide-screen order form replaced the old single column one.": {
+  "area": "ordering_step",
+  "segment": "desktop",
+  "tokens": 458
+ },
+ "Team: Pricing\nTitle: Serum margin recovery\nNote: Raised shelf price on serums and creams to recover margin.": {
+  "area": "price",
+  "segment": "skincare",
+  "tokens": 466
+ },
+ "Team: Data Eng\nTitle: Dashboard permissions review\nNote: Removed access for people who left.": {
+  "area": "nothing",
+  "segment": "none",
+  "tokens": 261
+ },
+ "Team: Privacy\nTitle: Cookie banner on wide layout\nNote: New cookie banner on the wide layout. Tags wait for opt-in.": {
+  "area": "analytics_events",
+  "segment": "desktop",
+  "tokens": 489
+ },
+ "Team: App Eng\nTitle: Dark mode experiment ended\nNote: Turned the experiment off. Result was flat.": {
+  "area": "nothing",
+  "segment": "none",
+  "tokens": 277
+ },
+ "Team: Growth\nTitle: Reach campaign on Reels\nNote: Started a reach campaign on Reels for people who do not know us.": {
+  "area": "new_audience",
+  "segment": "paid_social",
+  "tokens": 499
+ },
+ "Team: Pricing\nTitle: Shampoo multi-buy ended\nNote: Shampoo multi-buy ended and single price applies.": {
+  "area": "price",
+  "segment": "hair",
+  "tokens": 483
+ },
+ "Team: Data Eng\nTitle: Firebase events renamed\nNote: Renamed Firebase events in the Kotlin code to match the new standard.": {
+  "area": "analytics_events",
+  "segment": "none",
+  "tokens": 467
+ },
+ "Team: Finance Ops\nTitle: Klarna contract renewal\nNote: New contract started. Credit checks are stricter under the new terms.": {
+  "area": "payment_method",
+  "segment": "pay_later",
+  "tokens": 475
+ },
+ "Team: Security\nTitle: Laptop patching\nNote: Monthly patching for staff laptops.": {
+  "area": "nothing",
+  "segment": "none",
+  "tokens": 262
+ },
+ "Team: Quality\nTitle: Hold on retinol serum batch\nNote: Placed a hold on serums and moisturisers from one factory.": {
+  "area": "stock",
+  "segment": "skincare",
+  "tokens": 482
+ },
+ "Team: Support\nTitle: New help-centre articles\nNote: Published articles about returns and shipping times.": {
+  "area": "nothing",
+  "segment": "none",
+  "tokens": 268
+ },
+ "Team: App Eng\nTitle: TestFlight build promoted\nNote: Build 8.4 passed review and went to everyone. Includes the new address sheet.": {
+  "area": "ordering_step",
+  "segment": "ios_app",
+  "tokens": 475
+ },
+ "Team: Supply\nTitle: Gel polish container delayed\nNote: Container with top gel polish colours is stuck at port.": {
+  "area": "stock",
+  "segment": "nails",
+  "tokens": 465
+ },
+ "Team: CRM\nTitle: New sending domain\nNote: Moved newsletters to a new sending domain with fresh DKIM records.": {
+  "area": "visitor_source",
+  "segment": "email",
+  "tokens": 478
+ },
+ "Team: Finance\nTitle: Month-end close\nNote: Reports are frozen for two days.": {
+  "area": "nothing",
+  "segment": "none",
+  "tokens": 263
+ },
+ "Team: Support\nTitle: Chat widget hours extended\nNote: Chat now runs until 22:00.": {
+  "area": "nothing",
+  "segment": "none",
+  "tokens": 269
+ },
+ "Team: Web Platform\nTitle: Image compression\nNote: Product images are about 12% smaller now.": {
+  "area": "stock",
+  "segment": "none",
+  "tokens": 458
+ },
+ "Team: People\nTitle: Office closed Friday\nNote: Support cover is unchanged.": {
+  "area": "nothing",
+  "segment": "none",
+  "tokens": 264
+ },
+ "Team: Content\nTitle: Beauty tips blog ranking\nNote: Our how-to articles now rank on page one for broad beauty questions.": {
+  "area": "visitor_source",
+  "segment": "organic",
+  "tokens": 471
+ },
+ "Team: Loyalty\nTitle: Points statement sent\nNote: Quarterly statement went to members.": {
+  "area": "nothing",
+  "segment": "none",
+  "tokens": 265
+ },
+ "Team: Search\nTitle: Synonyms refreshed\nNote: Added new synonyms to site search.": {
+  "area": "visitor_source",
+  "segment": "organic",
+  "tokens": 464
+ },
+ "Team: Web Platform\nTitle: CDN certificate renewed\nNote: Routine renewal. No visible change.": {
+  "area": "nothing",
+  "segment": "none",
+  "tokens": 278
+ },
+ "Team: Data Eng\nTitle: Nightly job moved to 03:00\nNote: Moved the finance export to a quieter hour.": {
+  "area": "nothing",
+  "segment": "none",
+  "tokens": 283
+ },
+ "Team: App Eng\nTitle: Play Console rollout at 100%\nNote: Staged rollout finished. Kotlin rewrite of the order review step is live.": {
+  "area": "ordering_step",
+  "segment": "android_app",
+  "tokens": 483
+ },
+ "Team: Legal\nTitle: Terms page wording\nNote: Small wording edits on the terms page.": {
+  "area": "nothing",
+  "segment": "none",
+  "tokens": 275
+ },
+ "Team: Content\nTitle: Glossary pages indexed\nNote: Google indexed 4,000 new ingredient glossary pages.": {
+  "area": "new_audience",
+  "segment": "organic",
+  "tokens": 497
+ },
+ "Team: Supply\nTitle: UV lamp and cuticle oil recall\nNote: Pulled one supplier's gel kits and cuticle oils from sale.": {
+  "area": "stock",
+  "segment": "nails",
+  "tokens": 488
+ },
+ "Team: App Eng\nTitle: App Store phased release completed\nNote: Phased release hit 100%. Swift rewrite of the place-order screen is in.": {
+  "area": "ordering_step",
+  "segment": "ios_app",
+  "tokens": 475
+ },
+ "Team: Payments\nTitle: Venmo and Braintree SDK bump\nNote: Upgraded the Braintree client. The redirect button now opens in a popup.": {
+  "area": "payment_method",
+  "segment": "card",
+  "tokens": 485
+ },
+ "Team: Pricing\nTitle: Dryer and clipper repricing\nNote: Dryers, clippers and files were repriced after the currency move.": {
+  "area": "price",
+  "segment": "hair",
+  "tokens": 480
+ },
+ "Team: Data Eng\nTitle: SKAdNetwork and event SDK cleanup\nNote: Removed duplicate purchase events from the Swift event SDK.": {
+  "area": "analytics_events",
+  "segment": "ios_app",
+  "tokens": 470
+ },
+ "Team: Checkout\nTitle: Large-viewport order page refactor\nNote: Rebuilt the order page for monitors above 1200px. Keyboard flow was changed.": {
+  "area": "ordering_step",
+  "segment": "desktop",
+  "tokens": 485
+ },
+ "Team: Pricing\nTitle: Palette and blush price tier change\nNote: Palettes, blush and foundation moved to the premium tier.": {
+  "area": "price",
+  "segment": "makeup",
+  "tokens": 457
+ },
+ "Team: Privacy\nTitle: Consent sheet for phone browsers\nNote: Phone browsers now get a full-screen consent sheet before any tag fires.": {
+  "area": "analytics_events",
+  "segment": "mobile_web",
+  "tokens": 468
+ },
+ "Team: Finance Ops\nTitle: Affirm limits updated\nNote: Affirm lowered its approval limits for four-instalment plans.": {
+  "area": "payment_method",
+  "segment": "pay_later",
+  "tokens": 476
+ },
+ "Team: Pricing\nTitle: Salon range moved to list price\nNote: Conditioners and dyes from the salon range now sell at full list price.": {
+  "area": "price",
+  "segment": "hair",
+  "tokens": 490
+ },
+ "Team: Growth\nTitle: Switched bidding to target ROAS\nNote: Changed keyword bidding from max clicks to a strict target ROAS.": {
+  "area": "visitor_source",
+  "segment": "paid_search",
+  "tokens": 485
+ },
+ "Team: Pricing\nTitle: Moisturiser bundle removed\nNote: The buy-two moisturiser and toner deal came off the site.": {
+  "area": "price",
+  "segment": "skincare",
+  "tokens": 478
+ },
+ "Team: Quality\nTitle: Foundation shades quarantined\nNote: Quarantined foundation and eyeliner after a labelling error.": {
+  "area": "stock",
+  "segment": "makeup",
+  "tokens": 474
+ },
+ "Team: Growth\nTitle: Creator video went live\nNote: A creator with 4M followers posted our haul video, boosted as an ad.": {
+  "area": "new_audience",
+  "segment": "paid_social",
+  "tokens": 488
+ },
+ "Team: Supply\nTitle: Hairdryer and file set backorder\nNote: Dryers, files and brush sets went to backorder.": {
+  "area": "stock",
+  "segment": "hair",
+  "tokens": 478
+ },
+ "Team: Supply\nTitle: SPF and cleanser supplier insolvent\nNote: The maker of our sunscreen and cleansers stopped shipping.": {
+  "area": "stock",
+  "segment": "skincare",
+  "tokens": 478
+ },
+ "Team: Web Platform\nTitle: Touch keyboard handling on order page\nNote: Changed how the order page behaves in phone browsers when the keyboard opens.": {
+  "area": "ordering_step",
+  "segment": "mobile_web",
+  "tokens": 481
+ },
+ "Team: Security\nTitle: Merchant identity certificate rotated\nNote: Rotated the certificate used for Face ID and tap-to-pay style purchases.": {
+  "area": "payment_method",
+  "segment": "card",
+  "tokens": 453
+ },
+ "Team: Pricing\nTitle: Top coat and lacquer cost pass-through\nNote: Passed higher supplier costs on lacquers and top coats to the shelf.": {
+  "area": "price",
+  "segment": "nails",
+  "tokens": 485
+ },
+ "Team: Data Eng\nTitle: Event batching in Play build\nNote: Events from the Play build are now sent in batches in the background.": {
+  "area": "analytics_events",
+  "segment": "android_app",
+  "tokens": 474
+ },
+ "Team: Growth\nTitle: Meta Business account under review\nNote: Meta flagged our business account. Delivery is limited until it clears.": {
+  "area": "visitor_source",
+  "segment": "paid_social",
+  "tokens": 471
+ },
+ "Team: App Eng\nTitle: Galaxy and Pixel layout fix shipped\nNote: New build published. Also moves the final confirm button into a bottom sheet.": {
+  "area": "ordering_step",
+  "segment": "android_app",
+  "tokens": 486
+ },
+ "Team: Web Platform\nTitle: Short vanity URL retired\nNote: Turned off the short address printed on our packaging and bags.": {
+  "area": "nothing",
+  "segment": "none",
+  "tokens": 275
+ },
+ "Team: Web Platform\nTitle: Canonical tags regenerated\nNote: Regenerated canonical and noindex tags with the new template.": {
+  "area": "analytics_events",
+  "segment": "desktop",
+  "tokens": 463
+ },
+ "Team: Data Eng\nTitle: Tag container swapped on large-viewport template\nNote: Swapped the tag container on the large-viewport template.": {
+  "area": "analytics_events",
+  "segment": "desktop",
+  "tokens": 470
+ },
+ "Team: Supply\nTitle: Keratin mask line on allocation\nNote: Supplier put keratin masks, dyes and conditioners on allocation.": {
+  "area": "stock",
+  "segment": "hair",
+  "tokens": 489
+ },
+ "Team: Payments\nTitle: Moved acquiring to new processor\nNote: Visa, Mastercard and Amex authorisations now go through the cheaper acquirer.": {
+  "area": "payment_method",
+  "segment": "card",
+  "tokens": 473
+ },
+ "Team: CRM\nTitle: List hygiene run\nNote: Suppressed subscribers with no opens in 60 days before the weekly send.": {
+  "area": "visitor_source",
+  "segment": "email",
+  "tokens": 480
+ },
+ "Team: Logistics\nTitle: Snowstorm pause\nNote: Carrier stopped pickups around Boston, New York and Philadelphia.": {
+  "area": "stock",
+  "segment": "none",
+  "tokens": 480
+ },
+ "Team: Payments\nTitle: Card scanner added to Play build\nNote: Shoppers on Pixel and Galaxy phones can scan their Visa or Mastercard.": {
+  "area": "payment_method",
+  "segment": "card",
+  "tokens": 476
+ },
+ "Team: Payments\nTitle: PassKit upgrade\nNote: Upgraded PassKit in the Swift app so the Apple button shows earlier.": {
+  "area": "payment_method",
+  "segment": "digital_wallet",
+  "tokens": 458
+ },
+ "Team: Logistics\nTitle: Chicago sorting centre strike\nNote: Strike at the Chicago sorting centre. Delivery dates are hidden for Ohio and Illinois too.": {
+  "area": "stock",
+  "segment": "none",
+  "tokens": 474
+ },
+ "Team: Payments\nTitle: Card autofill from iPhone keychain\nNote: The Swift app now fills in saved Visa and Mastercard numbers.": {
+  "area": "payment_method",
+  "segment": "card",
+  "tokens": 471
+ },
+ "Team: Logistics\nTitle: Oakland and Reno hubs closed\nNote: Wildfire smoke closed the Oakland and Reno hubs. No delivery dates shown there.": {
+  "area": "stock",
+  "segment": "none",
+  "tokens": 471
+ },
+ "Team: Logistics\nTitle: Hurricane pause\nNote: Carrier stopped pickups in Florida, Georgia and Texas.": {
+  "area": "stock",
+  "segment": "none",
+  "tokens": 474
+ },
+ "Team: Payments\nTitle: Hosted card fields on wide layout\nNote: Card number fields on the wide layout are now hosted by the processor.": {
+  "area": "payment_method",
+  "segment": "card",
+  "tokens": 481
+ }
+}

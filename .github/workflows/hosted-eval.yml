@@ -13,7 +13,7 @@ on:
       system:
         description: Which system to score
         type: choice
-        options: [droptrace, tool_agent, sql_agent]
+        options: [droptrace, tool_agent, sql_agent, outage, redteam, outage_redteam_tool_agent]
         default: droptrace
       incidents:
         description: How many test incidents to score (80 is all)
@@ -57,16 +57,24 @@ jobs:
             echo "ready=yes" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.key.outputs.ready == 'yes'
+        shell: bash
         run: |
+          mkdir -p data && cp results/tags/*.json data/
           droptrace check-model
-          droptrace evaluate --system "$SYSTEM" --split test --limit "$INCIDENTS" | tee -a "$GITHUB_STEP_SUMMARY"
-          if [ "$SYSTEM" = droptrace ]; then
-            droptrace evaluate --system droptrace --split novel | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
+          run() { droptrace evaluate --system "$1" --split "$2" --limit "$3" | tee -a "$GITHUB_STEP_SUMMARY"; }
+          red() { for s in droptrace tool_agent; do droptrace redteam --system "$s" --out results/redteam_hosted.jsonl; done; }
+          case "$SYSTEM" in
+            droptrace) run droptrace test "$INCIDENTS"; run droptrace novel 24 ;;
+            outage) run droptrace outage 24 ;;
+            redteam) red ;;
+            outage_redteam_tool_agent) run droptrace outage 24; red; run tool_agent test 40 ;;
+            *) run "$SYSTEM" test "$INCIDENTS" ;;
+          esac
       - if: always() && steps.key.outputs.ready == 'yes'
         uses: actions/upload-artifact@v4
         with:
           name: hosted-results
           path: |
             results/raw/
+            results/redteam_hosted.jsonl
             data/tags_*.json
