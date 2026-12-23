@@ -195,7 +195,8 @@ class Agent:
             "summary": describe(d["cause"], d["segment"]), "started": state["onset"], "verified": state["verified"], "evidence": state["facts"],
             "open_questions": state["objections"], "change": change, "revenue_lost": round(lost), "revenue_lost_per_day": round(lost / days),
             "owner": OWNERS[d["cause"]], "proposed_action": ACTIONS[d["cause"]].format(s=(d["segment"] or "").replace("_", " ")),
-            "path": state["path"], "tokens": self.llm.usage.total + (self.escalation.usage.total if self.escalation else 0)}
+            "path": state["path"], "tokens": self.llm.usage.total + (self.escalation.usage.total if self.escalation else 0)
+            + (self.tagger.llm.usage.total if self.tagger and self.tagger.llm is not self.llm else 0)}
         return {"report": report, "revenue_lost": lost}
 
     def approve(self, state: State) -> State:

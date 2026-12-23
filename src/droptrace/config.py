@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     llm_base_url: str = "http://127.0.0.1:8080/v1"
     llm_api_key: str = "not-needed"
     llm_model: str = "qwen3.5-2b"
+    # Optional separate model for reading change notes. Defaults to the main one.
+    tag_base_url: str | None = None
+    tag_model: str | None = None
     # Optional second model, used only when the first one fails verification.
     escalation_base_url: str | None = None
     escalation_api_key: str = "not-needed"
