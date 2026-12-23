@@ -7,7 +7,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
 
 from droptrace.agent.graph import Agent, Config
-from droptrace.agent.tagger import Tagger
+from droptrace.agent.tagger import Tagger, tag_file
 from droptrace.config import settings
 from droptrace.data.incidents import Scenario, load, open_incident
 from droptrace.llm import LLM
@@ -33,7 +33,7 @@ class Service:
         sc = find(incident)
         esc = LLM(settings.escalation_base_url, settings.escalation_api_key, settings.escalation_model) if settings.escalation_model else None
         name = settings.tag_model or settings.llm_model
-        tagger = Tagger(LLM(settings.tag_base_url, model=name), settings.data_dir / f"tags_{name}.json")
+        tagger = Tagger(LLM(settings.tag_base_url, model=name), tag_file(name))
         return Agent(Toolbox(open_incident(sc), sc.alert_day), self.llm_factory(), Config(ask_approval=True), Trace(), esc, tagger)
 
     def start(self, incident: str) -> dict:

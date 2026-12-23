@@ -30,6 +30,25 @@ def investigate(incident: str, approve: Optional[bool] = typer.Option(None, "--a
     typer.echo(s.decide(out["run_id"], ok)["status"])
 
 
+@app.command("check-model")
+def check_model():
+    """Send three short requests to see whether the chosen model works with DropTrace."""
+    from droptrace.agent.tagger import Tagger
+    from droptrace.config import settings
+    from droptrace.llm import LLM
+    from droptrace.tools import SCHEMAS
+    llm = LLM()
+    typer.echo(f"model: {settings.llm_model}")
+    tag = Tagger(llm).tag({"team": "App Eng", "title": "TestFlight build promoted", "body": "New address screen for everyone."})
+    typer.echo(f"reads notes: {tag['area']}, {tag['segment']} (expected ordering_step, ios_app)")
+    reply = llm.chat([{"role": "user", "content": "Use a tool to compare payment_success by device."}], tools=[SCHEMAS["scan_segments"]])
+    calls = reply.get("tool_calls") or []
+    typer.echo(f"calls tools: {calls[0]['function']['name'] if calls else 'NO, pick another model'}")
+    typer.echo(f"tokens used: {llm.usage.total}")
+    if not calls:
+        raise typer.Exit(1)
+
+
 @app.command()
 def evaluate(system: str = "droptrace", split: str = "dev", model: str = typer.Option(None), limit: int = typer.Option(None)):
     """Score a system. Systems: rules_only, sql_agent, tool_agent, verified_agent, droptrace."""
