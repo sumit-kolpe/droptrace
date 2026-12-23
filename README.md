@@ -70,7 +70,11 @@ droptrace investigate test-001
 streamlit run src/droptrace/dashboard.py
 ```
 
-Any OpenAI-compatible endpoint works, including llama.cpp, Ollama, Groq and Gemini.
+Any OpenAI-compatible endpoint should work, such as llama.cpp, Ollama, Groq or Gemini. Run `droptrace check-model` to confirm yours does.
+
+**With Docker:** run `droptrace build` once, fill in `.env`, then `docker compose up --build`. The dashboard is on port 8501 and the API on 8000.
+
+**With a hosted model on GitHub:** add a repository secret called `LLM_API_KEY`, then start the `hosted-eval` workflow from the Actions tab.
 
 | Command | What it does |
 | --- | --- |
@@ -99,7 +103,7 @@ Every graded answer, right or wrong, is in [`results/raw`](results/raw).
 - Incidents are planted, and each has one main cause. Real ones can overlap.
 - I wrote both the incidents and the rules, so the high cause accuracy shows the method works on known failure types. The unseen set is the harder check.
 - Test incidents are new, but they share a pool of note wording with an earlier test set I had looked at.
-- Only small open models were measured, on a 2-core CPU. The Docker files have not been tested on a real host.
+- Only small open models were measured, on a 2-core CPU.
 
 ## Data and licence
 

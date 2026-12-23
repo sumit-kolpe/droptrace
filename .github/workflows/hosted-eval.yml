@@ -1,0 +1,60 @@
+# Score DropTrace with a hosted model. Start it by hand from the Actions tab.
+# Needs one repository secret called LLM_API_KEY.
+name: hosted-eval
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: OpenAI-compatible address of the provider
+        default: https://generativelanguage.googleapis.com/v1beta/openai
+      model:
+        description: Model name
+        default: gemini-3.5-flash-lite
+      requests_per_minute:
+        description: Stay under the free limit
+        default: "9"
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      DROPTRACE_LLM_BASE_URL: ${{ inputs.base_url }}
+      DROPTRACE_LLM_MODEL: ${{ inputs.model }}
+      DROPTRACE_LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      DROPTRACE_LLM_REASONING_EFFORT: low
+      DROPTRACE_LLM_REQUESTS_PER_MINUTE: ${{ inputs.requests_per_minute }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -e .
+      - uses: actions/cache@v4
+        with:
+          path: |
+            data/warehouse.duckdb
+            data/incidents
+          key: benchmark-${{ hashFiles('src/droptrace/data/*.py') }}
+        id: data
+      - if: steps.data.outputs.cache-hit != 'true'
+        run: droptrace build
+      - id: key
+        run: |
+          if [ -z "$DROPTRACE_LLM_API_KEY" ]; then
+            echo "The benchmark is ready. Add the LLM_API_KEY secret and run this again." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.key.outputs.ready == 'yes'
+        run: |
+          droptrace check-model
+          droptrace evaluate --system droptrace --split test | tee -a "$GITHUB_STEP_SUMMARY"
+          droptrace evaluate --system droptrace --split novel | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: always() && steps.key.outputs.ready == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hosted-results
+          path: |
+            results/raw/
+            data/tags_*.json
