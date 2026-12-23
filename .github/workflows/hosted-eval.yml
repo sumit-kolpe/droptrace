@@ -59,7 +59,8 @@ jobs:
       - if: steps.key.outputs.ready == 'yes'
         shell: bash
         run: |
-          mkdir -p data && cp results/tags/*.json data/
+          mkdir -p data
+          [ "$SYSTEM" = droptrace ] || cp results/tags/*.json data/  # a full score reads every note fresh
           droptrace check-model
           run() { droptrace evaluate --system "$1" --split "$2" --limit "$3" | tee -a "$GITHUB_STEP_SUMMARY"; }
           red() { for s in droptrace tool_agent; do droptrace redteam --system "$s" --out results/redteam_hosted.jsonl; done; }
