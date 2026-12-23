@@ -186,8 +186,13 @@ class Agent:
         d, a = state["diagnosis"], state["alert"]
         parts = (d["segment"] or "").split("+")
         dim = next((k for k, v in self.box.evidence.rev_share.items() if parts[0] in v), None)
-        lost = self.box.analyzer.revenue_lost(d["cause"], dim, d["segment"], state["onset"]) if len(parts) == 1 and dim else (
-            self.box.analyzer.revenue_lost_pair(parts, state["onset"]) if len(parts) == 2 else 0.0)
+        known = {seg for v in self.box.evidence.rev_share.values() for seg in v}
+        if not dim or not set(parts) <= known or len(parts) > 2:
+            lost = 0.0  # the model named something that does not exist; the report is already marked unverified
+        elif len(parts) == 2:
+            lost = self.box.analyzer.revenue_lost_pair(parts, state["onset"])
+        else:
+            lost = self.box.analyzer.revenue_lost(d["cause"], dim, d["segment"], state["onset"])
         change = next((c for c in self.box.changes() if c["change_id"] == d["change_id"]), None)
         days = max(1, (date.fromisoformat(a["day"]) - date.fromisoformat(state["onset"])).days + 1)
         report = {

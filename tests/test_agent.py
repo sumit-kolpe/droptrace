@@ -91,3 +91,11 @@ def test_segment_names_are_tidied():
     assert _clean("channel:organic") == "organic"
     assert _clean("android_app & card") == "android_app+card"
     assert _clean("None") is None
+
+
+@pytest.mark.parametrize("segment", ["card+nonsense", "nonsense", "card+ios_app+west"])
+def test_made_up_segment_does_not_crash_the_run(make, segment):
+    sc, con = make("no_incident")
+    llm = ScriptedLLM(turns=[submit("payment_outage", segment)], answers=[{"area": "nothing"}] * 3)
+    out = Agent(Toolbox(con, sc.alert_day), llm, Config(fast_path=False, verify=False, analyst=False)).run(ALERT)
+    assert out["report"]["revenue_lost"] == 0 and not out["report"]["verified"]
