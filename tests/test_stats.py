@@ -1,7 +1,7 @@
 import pytest
 
 from droptrace.data.incidents import CAUSE_DIMENSION, DIMENSIONS
-from droptrace.signatures import Evidence, check, rank, surprise
+from droptrace.signatures import Evidence, check, rank, site_wide, surprise
 from droptrace.stats import Analyzer
 
 
@@ -51,3 +51,21 @@ def test_unknown_failures_are_flagged_and_checkable(make, cause, segment):
     ev = evidence(con)
     assert surprise(ev, rank(ev))
     assert check(ev, "other", segment).passed
+
+
+def test_site_wide_failure_is_found(make):
+    broken, con = make("site_outage", "all", severity=0.6)
+    _, clean = make("no_incident")
+    ev = evidence(con)
+    v = site_wide(ev, rank(ev))
+    assert v and v.segment == "all"
+    q = "SELECT sum(revenue) FROM orders WHERE day >= '2020-02-01'"
+    truth = clean.execute(q).fetchall()[0][0] - con.execute(q).fetchall()[0][0]
+    assert abs(ev.a.revenue_lost_everywhere(broken.onset) - truth) / truth < 0.15
+
+
+@pytest.mark.parametrize("cause,segment", [("no_incident", None), ("checkout_bug", "ios_app"), ("payment_outage", "card"), ("regional", "south")])
+def test_site_wide_check_stays_quiet_otherwise(make, cause, segment):
+    _, con = make(cause, segment, severity=0.9)
+    ev = evidence(con)
+    assert site_wide(ev, rank(ev)) is None

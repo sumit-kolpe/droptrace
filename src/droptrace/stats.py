@@ -121,6 +121,42 @@ class Analyzer:
                                      100 * (np.exp(eff) - 1), z, onset.date().isoformat()))
         return sorted(out, key=lambda e: -abs(e.z))
 
+    def fell_everywhere(self) -> tuple[float, float, str] | None:
+        """Find a payment failure that hits every segment: (percent change, z, start), or None.
+
+        Comparing segments with each other cannot see this, because they all fall together. So this
+        compares the shop with its own past, and asks that every single segment fell.
+        """
+        def moves(rate: pd.Series, k: int):
+            logs = np.log(rate.reindex(self.days).ffill().bfill())
+            pre, post = logs.iloc[:-k], logs.iloc[-k:]
+            centre = pre.median()
+            sd = max(1.4826 * (pre - centre).abs().median(), 0.02)
+            eff = post.mean() - centre
+            return eff, eff / (sd * np.sqrt(1 / k + 1 / len(pre))), post.index[0]
+
+        def rate(cube):
+            g = cube.groupby("day")[["orders", "checkout"]].sum()
+            return (g["orders"] + 1) / (g["checkout"] + 2)
+
+        shop = rate(self.cube)
+        eff, z, start = min((moves(shop, k) for k in range(2, 8)), key=lambda m: m[1])
+        if z > -5 or eff > np.log(0.80):  # the shop's own New Year dip reaches 18%
+            return None
+        k = int((self.days >= start).sum())
+        for dim in ("device", "payment_method", "region", "channel"):
+            for _, part in self.cube.dropna(subset=[dim]).groupby(dim):
+                if moves(rate(part), k)[0] > np.log(0.90):
+                    return None
+        return 100 * (np.exp(eff) - 1), z, start.date().isoformat()
+
+    def revenue_lost_everywhere(self, onset: str) -> float:
+        """Money lost in a site-wide failure: checkouts that normally pay, times the normal order value."""
+        t = self.cube.groupby("day")[["orders", "checkout", "ledger_revenue"]].sum()
+        pre, post = t[t.index < onset], t[t.index >= onset]
+        normal = pre.ledger_revenue.sum() / max(pre.checkout.sum(), 1)
+        return float(max(0.0, post.checkout.sum() * normal - post.ledger_revenue.sum()))
+
     def catalog_scan(self) -> list[SegmentEffect]:
         out = []
         for metric in ("in_stock_rate", "list_price"):

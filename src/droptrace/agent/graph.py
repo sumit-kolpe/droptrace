@@ -18,16 +18,16 @@ from langgraph.types import interrupt
 from droptrace.agent.prompts import ANALYST, INVESTIGATOR, SQL_ONLY, describe
 from droptrace.agent.tagger import AREA_OF_CAUSE, Tagger
 from droptrace.llm import LLM, BudgetExceeded
-from droptrace.signatures import check, rank, scope_problem, surprise
+from droptrace.signatures import check, rank, scope_problem, site_wide, surprise
 from droptrace.tools import SCHEMAS, Toolbox
 from droptrace.tracing import Trace
 
 OWNERS = {"checkout_bug": "Checkout engineering", "payment_outage": "Payments", "traffic_loss": "Growth marketing", "stockout": "Supply chain",
-          "price_change": "Pricing", "tracking_loss": "Data engineering", "mix_shift": "Growth marketing", "other": "Incident lead", "no_incident": "Nobody"}
+          "price_change": "Pricing", "tracking_loss": "Data engineering", "mix_shift": "Growth marketing", "other": "Incident lead", "site_outage": "Platform engineering", "no_incident": "Nobody"}
 ACTIONS = {"checkout_bug": "Roll back the latest release for {s}", "payment_outage": "Send {s} payments to the backup provider",
            "traffic_loss": "Restore delivery for {s}", "stockout": "Hide sold-out {s} items and speed up the restock", "price_change": "Review the new {s} prices",
            "tracking_loss": "Fix event tracking on {s} and do not roll back anything customer-facing", "mix_shift": "No fix needed; report conversion by channel until the {s} push ends",
-           "other": "Open an incident for {s}", "no_incident": "Close the alert"}
+           "other": "Open an incident for {s}", "site_outage": "Declare a site-wide incident and roll back the latest shared change", "no_incident": "Close the alert"}
 
 
 class State(TypedDict, total=False):
@@ -87,7 +87,9 @@ class Agent:
             if self.cfg.fast_path:
                 ranked = rank(self.box.evidence)
                 top = next((v for v in ranked if v.passed), None)
-                odd = surprise(self.box.evidence, ranked)
+                outage = site_wide(self.box.evidence, ranked)
+                top = outage or top
+                odd = None if outage else surprise(self.box.evidence, ranked)
                 if odd is None:
                     d = {"cause": top.cause if top else "no_incident", "segment": top.segment if top else None, "change_id": None}
                     return {"path": "fast", "diagnosis": d, "verified": True, "objections": [], "revisions": 0,
@@ -187,7 +189,9 @@ class Agent:
         parts = (d["segment"] or "").split("+")
         dim = next((k for k, v in self.box.evidence.rev_share.items() if parts[0] in v), None)
         known = {seg for v in self.box.evidence.rev_share.values() for seg in v}
-        if not dim or not set(parts) <= known or len(parts) > 2:
+        if d["cause"] == "site_outage":
+            lost = self.box.analyzer.revenue_lost_everywhere(state["onset"])
+        elif not dim or not set(parts) <= known or len(parts) > 2:
             lost = 0.0  # the model named something that does not exist; the report is already marked unverified
         elif len(parts) == 2:
             lost = self.box.analyzer.revenue_lost_pair(parts, state["onset"])

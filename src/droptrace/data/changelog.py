@@ -120,6 +120,14 @@ NOTES = {
         "test": ("Payments", "Hosted card fields on wide layout", "Card number fields on the wide layout are now hosted by the processor.")},
     ("interaction", "ios_app+digital_wallet"): {
         "test": ("Payments", "PassKit upgrade", "Upgraded PassKit in the Swift app so the Apple button shows earlier.")},
+    # ---- everything breaks for everyone
+    ("site_outage", "all"): {
+        "dev": [("Platform", "Order service moved to new cluster", "Moved the order service to the new cluster during the night."),
+                ("Security", "Session tokens shortened", "Login and basket sessions now expire after two minutes."),
+                ("Platform", "Database failover drill", "Practised a failover of the orders database and stayed on the replica.")],
+        "test": [("Platform", "Gateway timeout lowered", "Lowered the shared API gateway timeout to save connections."),
+                 ("Security", "Firewall ruleset v9", "New firewall rules are active in front of all order traffic."),
+                 ("Platform", "Inventory lock moved to Redis", "Every order now takes its stock lock from the new Redis instance.")]},
 }
 
 NEUTRAL = [

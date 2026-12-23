@@ -27,7 +27,7 @@ def health():
 
 
 @app.get("/incidents")
-def incidents(split: Literal["dev", "test", "novel"] = "test"):
+def incidents(split: Literal["dev", "test", "novel", "outage"] = "test"):
     """List alerts. The true cause is left out on purpose."""
     return [{"id": s.scenario_id, "day": s.alert_day, "metric": s.alert_metric, "change_pct": s.alert_change_pct} for s in load(split)]
 

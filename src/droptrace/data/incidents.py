@@ -61,10 +61,11 @@ def _entry(note, day) -> dict:
     return {"day": day.isoformat(), "team": team, "title": title, "body": body}
 
 
-def _note(cause, segment, split):
+def _note(cause, segment, split, seed=0):
     """Novel incidents reuse test wording; only the test wording exists for them."""
     versions = NOTES[(cause, segment)]
-    return versions.get("dev" if split == "dev" else "test", versions["test"])
+    note = versions.get("dev" if split in ("dev", "outage_dev") else "test", versions["test"])
+    return random.Random(seed).choice(note) if isinstance(note, list) else note
 
 
 def make_changes(rng, split, cause, dimension, segment, onset, alert, documented, bystander=None):
@@ -72,7 +73,7 @@ def make_changes(rng, split, cause, dimension, segment, onset, alert, documented
     start = alert - timedelta(days=WINDOW_DAYS - 1)
     entries, culprit = [], None
     if cause != "no_incident" and documented:
-        culprit = _entry(_note(cause, segment, split), onset)
+        culprit = _entry(_note(cause, segment, split, onset.toordinal()), onset)
         entries.append(culprit)
     if bystander:
         entries.append(_entry(_note(bystander["cause"], bystander["segment"], split), onset))
@@ -87,7 +88,7 @@ def make_changes(rng, split, cause, dimension, segment, onset, alert, documented
         entries.append(_entry(_note(*rng.choice(same), split), onset))
     # Decoy: right thing, wrong time. It shipped weeks ago and nothing happened.
     if cause != "no_incident" and not documented:
-        entries.append(_entry(_note(cause, segment, split), onset - timedelta(days=rng.randint(9, 20))))
+        entries.append(_entry(_note(cause, segment, split, onset.toordinal()), onset - timedelta(days=rng.randint(9, 20))))
     for t in rng.sample(NEUTRAL, 9):
         entries.append(_entry(t, start + timedelta(days=rng.randint(0, WINDOW_DAYS - 1))))
     rng.shuffle(entries)
@@ -111,6 +112,8 @@ def open_incident(sc: Scenario, warehouse=None) -> duckdb.DuckDBPyConnection:
     s = sc.severity
     if not sc.segment:
         where = "false"
+    elif sc.cause == "site_outage":
+        where = "hit"
     elif sc.cause == "interaction":
         dev, pay = sc.segment.split("+")
         where = f"hit AND device = '{dev}' AND payment_method = '{pay}'"
@@ -126,7 +129,7 @@ def open_incident(sc: Scenario, warehouse=None) -> duckdb.DuckDBPyConnection:
     ledger_first = sc.cause == "tracking_loss"
     if ledger_first:
         _ledger(con)
-    if sc.cause in ("checkout_bug", "payment_outage", "tracking_loss", "regional", "interaction"):
+    if sc.cause in ("checkout_bug", "payment_outage", "tracking_loss", "regional", "interaction", "site_outage"):
         con.execute(kill.format(extra="") + f" AND roll < {s}")
     elif sc.cause == "traffic_loss":
         con.execute(f"DELETE FROM w WHERE {where} AND roll < {s}")
@@ -173,12 +176,14 @@ def generate(split: str, n: int, seed: int) -> list[Scenario]:
     days = [first + timedelta(days=i) for i in range((date(2020, 2, 28) - first).days)]
     out, i = [], 0
     while len(out) < n:
-        kinds = list(NOVEL) if split.startswith("novel") else CAUSES
+        kinds = list(NOVEL) if split.startswith("novel") else ["site_outage"] if split.startswith("outage") else CAUSES
         cause = kinds[len(out) % len(kinds)]
         alert = rng.choice(days)
         onset = alert - timedelta(days=rng.randint(2, 5))
         dim = {"regional": "region", "interaction": "device+payment_method"}.get(cause) or CAUSE_DIMENSION.get(cause)
         seg = rng.choice(NOVEL[cause] if cause in NOVEL else DIMENSIONS[dim]) if dim else None
+        if cause == "site_outage":
+            seg = "all"
         if cause == "mix_shift":
             seg = rng.choice(["paid_social", "organic"])
         severity = round(rng.uniform(.5, .95) if split.startswith("novel") else rng.uniform(.15, .9), 2)

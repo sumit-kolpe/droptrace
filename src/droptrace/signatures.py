@@ -127,6 +127,7 @@ def check_other(ev: Evidence, segment: str | None) -> Verdict:
 class Surprise:
     segment: str
     text: str
+    kpi_share_pct: float
 
 
 def surprise(ev: Evidence, ranked: list[Verdict]) -> Surprise | None:
@@ -136,7 +137,7 @@ def surprise(ev: Evidence, ranked: list[Verdict]) -> Surprise | None:
     for r in sorted(ev.a.scan("payment_success", "region"), key=lambda r: r.vs_others_pct):
         share = abs(r.vs_others_pct) * ev.rev_share["region"][r.segment]
         if r.vs_others_pct <= -MIN_EFFECT and abs(r.z) >= MIN_Z and share > max(MIN_KPI_SHARE, top.kpi_share_pct if top else 0):
-            return Surprise(r.segment, f"payment_success fell {r.vs_others_pct:.0f}% in region {r.segment}, which no standard cause covers")
+            return Surprise(r.segment, f"payment_success fell {r.vs_others_pct:.0f}% in region {r.segment}, which no standard cause covers", share)
     if top and top.cause in ("checkout_bug", "payment_outage"):
         # A real device or payment failure hits everyone in the segment about equally.
         inner = "payment_method" if top.cause == "checkout_bug" else "device"
@@ -145,8 +146,21 @@ def surprise(ev: Evidence, ranked: list[Verdict]) -> Surprise | None:
         size = abs(worst.vs_others_pct) * ev.rev_share[CAUSE_DIMENSION[top.cause]][top.segment] * ev.rev_share[inner][worst.segment]
         if worst.vs_others_pct <= -45 and abs(worst.z) >= MIN_Z and size >= MIN_KPI_SHARE:
             pair = f"{top.segment}+{worst.segment}" if inner == "payment_method" else f"{worst.segment}+{top.segment}"
-            return Surprise(pair, f"inside {top.segment}, almost all of the damage is in {worst.segment} ({worst.vs_others_pct:.0f}% against its peers)")
+            return Surprise(pair, f"inside {top.segment}, almost all of the damage is in {worst.segment} ({worst.vs_others_pct:.0f}% against its peers)", size)
     return None
+
+
+def site_wide(ev: Evidence, ranked: list[Verdict]) -> Verdict | None:
+    """A failure for everyone, unless one segment already explains at least half of the drop."""
+    found = ev.a.fell_everywhere()
+    if found is None:
+        return None
+    rivals = [next((v for v in ranked if v.passed), None), surprise(ev, ranked)]
+    if any(r and r.kpi_share_pct >= abs(found[0]) / 2 for r in rivals):
+        return None
+    change, z, onset = found
+    return Verdict("site_outage", "all", True, kpi_share_pct=abs(change), onset=onset, z=z,
+                   facts=[f"payment_success fell {change:.0f}% for the whole shop, in every device, payment method, region and channel (z={z:.0f}, from {onset})"])
 
 
 def scope_problem(ev: Evidence, cause: str, segment: str | None) -> str | None:

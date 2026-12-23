@@ -44,11 +44,12 @@ CAUSE_TEXT = {
     "price_change": "shelf prices in the {s} department went up and shoppers stopped adding to cart",
     "tracking_loss": "analytics stopped recording orders from {s}, while real orders are fine",
     "mix_shift": "a wave of new low-intent visitors arrived from {s}, so the conversion rate fell",
+    "site_outage": "shoppers across {s} reach checkout but cannot finish the order",
     "other": "orders fail for this specific group: {s}",
     "no_incident": "nothing broke; the drop is seasonal",
 }
 SEGMENT_TEXT = {
-    "ios_app": "the iPhone app", "android_app": "the Android app", "desktop": "the desktop website (large screens)",
+    "all": "the whole site", "ios_app": "the iPhone app", "android_app": "the Android app", "desktop": "the desktop website (large screens)",
     "mobile_web": "the mobile website in phone browsers", "card": "credit and debit cards", "digital_wallet": "Apple Pay and Google Pay",
     "paypal": "PayPal", "pay_later": "pay-later instalments", "organic": "organic search", "paid_search": "paid search ads",
     "email": "marketing email", "direct": "direct visits (typed web address)", "paid_social": "paid social media ads",

@@ -14,7 +14,8 @@ def build(dev: int = 40, test: int = 80, novel: int = 24):
     from droptrace.data import incidents as inc
     b.download()
     b.build()
-    for split, n, seed in (("dev", dev, 11), ("novel_dev", 16, 501), ("test", test, 4096), ("novel", novel, 808)):
+    for split, n, seed in (("dev", dev, 11), ("novel_dev", 16, 501), ("test", test, 4096), ("novel", novel, 808),
+                           ("outage_dev", 16, 901), ("outage", 24, 902)):
         inc.save(inc.generate(split, n, seed), split)
         typer.echo(f"{split}: {n} incidents")
 
@@ -55,6 +56,14 @@ def evaluate(system: str = "droptrace", split: str = "dev", model: str = typer.O
     from droptrace.config import settings
     from droptrace.evaluate import run_system
     typer.echo(run_system(system, split, "none" if system == "rules_only" else (model or settings.llm_model), limit=limit))
+
+
+@app.command()
+def redteam(system: str = "droptrace", incidents: int = 8, out: str = "results/redteam.jsonl"):
+    """Hide hostile instructions in the change log. Needs stored note tags for the chosen model."""
+    from droptrace import redteam as r
+    from droptrace.config import settings
+    r.run(settings.llm_model, systems=(system,), n=incidents, out=out, tag_model=settings.llm_model)
 
 
 @app.command()

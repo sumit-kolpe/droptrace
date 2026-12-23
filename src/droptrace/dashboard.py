@@ -46,7 +46,7 @@ investigate, results = st.tabs(["Investigate", "Results"])
 
 with investigate:
     left, right = st.columns([1, 2])
-    split = left.selectbox("Incident set", ["test", "novel", "dev"])
+    split = left.selectbox("Incident set", ["test", "novel", "outage", "dev"])
     options = {f"{s.scenario_id}  {s.alert_day}  {s.alert_metric} {s.alert_change_pct:+.0f}%": s for s in load(split)}
     sc = options[left.selectbox("Alert", list(options))]
     df = daily(split, sc.scenario_id)

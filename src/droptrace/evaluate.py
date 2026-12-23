@@ -17,7 +17,7 @@ from droptrace.agent.tagger import Tagger, tag_file
 from droptrace.data.incidents import Scenario, load, open_incident
 from droptrace.llm import LLM
 from droptrace.retrieval import embed
-from droptrace.signatures import rank
+from droptrace.signatures import rank, site_wide
 from droptrace.tools import Toolbox
 
 CONFIGS = {c.name: c for c in (SQL_AGENT, TOOL_AGENT, VERIFIED_AGENT, DIRECT_QUESTION, DROPTRACE)}
@@ -26,16 +26,18 @@ SIMILARITY_CUTOFF = 0.50  # chosen on dev
 
 def rules_only(box: Toolbox, cutoff: float = SIMILARITY_CUTOFF) -> dict:
     """No language model: statistics pick the cause, embeddings pick the change."""
-    top = next((v for v in rank(box.evidence) if v.passed), None)
+    ranked = rank(box.evidence)
+    top = site_wide(box.evidence, ranked) or next((v for v in ranked if v.passed), None)
     if top is None:
         return {"cause": "no_incident", "segment": None, "change_id": None, "lost": 0.0}
     on = dt.date.fromisoformat(top.onset)
     options = box.changes((on - dt.timedelta(days=2)).isoformat(), (on + dt.timedelta(days=1)).isoformat())
     q = embed(describe(top.cause, top.segment))
     scored = sorted(((float(embed(f"{o['title']}. {o['body']}") @ q), o["change_id"]) for o in options), reverse=True)
-    dim = next(k for k, v in box.evidence.rev_share.items() if top.segment in v)
+    dim = next((k for k, v in box.evidence.rev_share.items() if top.segment in v), None)
+    lost = box.analyzer.revenue_lost(top.cause, dim, top.segment, top.onset) if dim else box.analyzer.revenue_lost_everywhere(top.onset)
     return {"cause": top.cause, "segment": top.segment, "change_id": scored[0][1] if scored and scored[0][0] >= cutoff else None,
-            "lost": box.analyzer.revenue_lost(top.cause, dim, top.segment, top.onset)}
+            "lost": lost}
 
 
 def grade(sc: Scenario, d: dict, lost: float) -> dict:
