@@ -48,8 +48,11 @@ def grade(sc: Scenario, d: dict, lost: float) -> dict:
             "lost_true": sc.true_revenue_lost, "lost_est": round(lost, 2)}
 
 
-def run_system(system: str, split: str, model: str = "none", llm_args: dict | None = None, limit: int | None = None, out_dir: str = "results/raw", every: int = 1) -> dict:
-    path = Path(out_dir) / f"{split}__{system}__{model}.jsonl"
+def run_system(system: str, split: str, model: str = "none", llm_args: dict | None = None, limit: int | None = None, out_dir: str = "results/raw", every: int = 1, tag_model: str | None = None) -> dict:
+    """`tag_model` reads the change notes. It runs when a note is written, so it can be slower and better."""
+    tag_model = tag_model or model
+    label = model if tag_model == model else f"{model}+{tag_model}"
+    path = Path(out_dir) / f"{split}__{system}__{label}.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
     done = {json.loads(line)["id"] for line in path.open()} if path.exists() else set()
     for sc in load(split)[::every][:limit]:
@@ -63,7 +66,7 @@ def run_system(system: str, split: str, model: str = "none", llm_args: dict | No
             row |= {"answer": [d["cause"], d["segment"], d["change_id"]], **grade(sc, d, d["lost"]), "tokens": 0, "path": "rules"}
         else:
             llm = LLM(model=model, **(llm_args or {}))
-            tagger = Tagger(LLM(model=model, budget=10**9, **(llm_args or {})), settings.data_dir / f"tags_{model}.json")
+            tagger = Tagger(LLM(model=tag_model, budget=10**9, **(llm_args or {})), settings.data_dir / f"tags_{tag_model}.json")
             agent = Agent(box, llm, CONFIGS[system], tagger=tagger)
             s = agent.run({"day": sc.alert_day, "metric": sc.alert_metric, "change_pct": sc.alert_change_pct})
             d = s["diagnosis"]
@@ -75,6 +78,14 @@ def run_system(system: str, split: str, model: str = "none", llm_args: dict | No
         with path.open("a") as f:
             f.write(json.dumps(row) + "\n")
     return summarise(path)
+
+
+def tag_all(split: str, model: str, llm_args: dict | None = None) -> None:
+    """Read every change note once, as an ingestion job would."""
+    tagger = Tagger(LLM(model=model, budget=10**9, **(llm_args or {})), settings.data_dir / f"tags_{model}.json")
+    for sc in load(split):
+        for c in sc.changes:
+            tagger.tag(c)
 
 
 def summarise(path: Path) -> dict:

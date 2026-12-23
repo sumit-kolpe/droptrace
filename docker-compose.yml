@@ -1,0 +1,21 @@
+# Expects a model server on the host at port 8080 and data/ created by `droptrace build`.
+services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      DROPTRACE_LLM_BASE_URL: ${DROPTRACE_LLM_BASE_URL:-http://host.docker.internal:8080/v1}
+      DROPTRACE_LLM_MODEL: ${DROPTRACE_LLM_MODEL:-gemma4-e2b}
+      DROPTRACE_LLM_API_KEY: ${DROPTRACE_LLM_API_KEY:-not-needed}
+    volumes: ["./data:/app/data:ro", "./runs:/app/runs", "./outbox:/app/outbox"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+  dashboard:
+    build: .
+    command: streamlit run src/droptrace/dashboard.py --server.address 0.0.0.0
+    ports: ["8501:8501"]
+    environment:
+      DROPTRACE_LLM_BASE_URL: ${DROPTRACE_LLM_BASE_URL:-http://host.docker.internal:8080/v1}
+      DROPTRACE_LLM_MODEL: ${DROPTRACE_LLM_MODEL:-gemma4-e2b}
+      DROPTRACE_LLM_API_KEY: ${DROPTRACE_LLM_API_KEY:-not-needed}
+    volumes: ["./data:/app/data:ro", "./runs:/app/runs", "./outbox:/app/outbox", "./results:/app/results:ro"]
+    extra_hosts: ["host.docker.internal:host-gateway"]

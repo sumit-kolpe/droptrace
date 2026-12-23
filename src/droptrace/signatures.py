@@ -62,6 +62,8 @@ def check(ev: Evidence, cause: str, segment: str | None) -> Verdict:
             return Verdict(cause, None, False, problems=[
                 f"{r.segment} shows a segment-specific change that explains about {r.kpi_share_pct:.0f}% of the KPI: {'; '.join(r.facts)}"])
         return Verdict(cause, None, True, facts=["no segment moved differently from the others by a meaningful amount"])
+    if cause == "other":
+        return check_other(ev, segment)
     dim = CAUSE_DIMENSION[cause]
     if segment not in DIMENSIONS[dim]:
         return Verdict(cause, segment, False, problems=[f"for {cause} the segment must be one of {DIMENSIONS[dim]}"])
@@ -97,6 +99,45 @@ def check(ev: Evidence, cause: str, segment: str | None) -> Verdict:
         v.passed = False
         v.problems.append(f"it would explain only {v.kpi_share_pct:.1f}% of the KPI, too small to cause this alert")
     return v
+
+
+def check_other(ev: Evidence, segment: str | None) -> Verdict:
+    """Test a claim the rulebook has no name for: a region, or a pair such as 'android_app+card'."""
+    v = Verdict("other", segment, False)
+    parts = [p.strip() for p in (segment or "").split("+")]
+    dims = [next((d for d, vals in DIMENSIONS.items() if p in vals), None) for p in parts]
+    if None in dims or len(parts) not in (1, 2) or len(set(dims)) != len(dims):
+        v.problems.append("name one segment, or two from different dimensions joined with '+', e.g. android_app+card")
+        return v
+    try:
+        rows = ev.a.scan("payment_success", dims[-1], within=parts[0] if len(parts) == 2 else None)
+    except ValueError as e:
+        v.problems.append(str(e))
+        return v
+    e = next(r for r in rows if r.segment == parts[-1])
+    v.onset, v.z = e.onset, e.z
+    v.kpi_share_pct = abs(e.vs_others_pct) * ev.rev_share[dims[0]][parts[0]] * (ev.rev_share[dims[1]][parts[1]] if len(parts) == 2 else 1)
+    fact = f"payment_success for {segment} moved {e.vs_others_pct:+.0f}% against its peers (z={e.z:.0f}, from {e.onset})"
+    v.passed = bool(e.vs_others_pct <= -MIN_EFFECT and abs(e.z) >= MIN_Z and v.kpi_share_pct >= MIN_KPI_SHARE)
+    (v.facts if v.passed else v.problems).append(fact)
+    return v
+
+
+def surprise(ev: Evidence, ranked: list[Verdict]) -> str | None:
+    """Say why the rulebook answer should not be trusted, or None when it looks complete."""
+    top = next((v for v in ranked if v.passed), None)
+    for r in ev.a.scan("payment_success", "region"):
+        if r.vs_others_pct <= -MIN_EFFECT and abs(r.z) >= MIN_Z:
+            return f"payment_success fell {r.vs_others_pct:.0f}% in region {r.segment}, which no rule covers"
+    if top and top.cause in ("checkout_bug", "payment_outage"):
+        # A real device or payment failure hits everyone in the segment about equally.
+        inner = "payment_method" if top.cause == "checkout_bug" else "device"
+        rows = ev.a.scan("payment_success", inner, within=top.segment)
+        worst = min(rows, key=lambda r: r.vs_others_pct)
+        size = abs(worst.vs_others_pct) * ev.rev_share[CAUSE_DIMENSION[top.cause]][top.segment] * ev.rev_share[inner][worst.segment]
+        if worst.vs_others_pct <= -45 and abs(worst.z) >= MIN_Z and size >= MIN_KPI_SHARE:
+            return f"inside {top.segment}, almost all of the damage is in {worst.segment} ({worst.vs_others_pct:.0f}% against its peers)"
+    return None
 
 
 def rank(ev: Evidence) -> list[Verdict]:

@@ -150,6 +150,8 @@ def open_incident(sc: Scenario, warehouse=None) -> duckdb.DuckDBPyConnection:
     con.execute("CREATE TABLE change_log (change_id VARCHAR, day DATE, team VARCHAR, title VARCHAR, body VARCHAR)")
     con.executemany("INSERT INTO change_log VALUES (?,?,?,?,?)",
                     [[c["change_id"], c["day"], c["team"], c["title"], c["body"]] for c in sc.changes])
+    # Second lock behind the SQL guard: this connection can no longer touch files or the network.
+    con.execute("SET enable_external_access=false; SET lock_configuration=true")
     return con
 
 

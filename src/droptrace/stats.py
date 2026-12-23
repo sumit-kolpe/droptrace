@@ -95,15 +95,23 @@ class Analyzer:
                 best = (float(eff), float(z), post.index[0])
         return best
 
-    def scan(self, metric: str, dimension: str) -> list[SegmentEffect]:
+    def scan(self, metric: str, dimension: str, within: str | None = None) -> list[SegmentEffect]:
+        """Compare every segment of a dimension. `within` looks inside one segment, e.g. 'android_app'."""
         if metric not in METRICS:
             raise ValueError(f"metric must be one of {list(METRICS)}")
         if dimension not in DIMS:
             raise ValueError(f"dimension must be one of {DIMS}")
         num, den, _ = METRICS[metric]
         cols = [num] + ([den] if den else [])
-        g = self.cube.dropna(subset=[dimension]).groupby([dimension, "day"])[cols].sum().unstack("day", fill_value=0)
-        table = g[num] / g[den].clip(lower=1) if den else g[num]
+        cube = self.cube.dropna(subset=[dimension])
+        if within:
+            home = next((d for d in DIMS if within in set(self.cube[d].dropna())), None)
+            if home is None or home == dimension:
+                raise ValueError(f"'{within}' is not a segment of another dimension")
+            cube = cube[cube[home] == within]
+        g = cube.groupby([dimension, "day"])[cols].sum().unstack("day", fill_value=0)
+        # The +1/+2 smoothing stops a quiet day with zero orders from looking like a total outage.
+        table = (g[num] + 1) / (g[den] + 2) if den else g[num]
         out = []
         for seg in table.index:
             m = table.loc[seg]
@@ -134,3 +142,12 @@ class Analyzer:
         pre = mine.index < o
         share = mine[pre].sum() / rest[pre].sum()
         return float(max(0.0, (rest[~pre] * share).sum() - mine[~pre].sum()))
+
+    def revenue_lost_pair(self, parts: list[str], onset: str) -> float:
+        """Same idea for a pair such as android_app + card, compared with everything else."""
+        dims = [next(d for d in DIMS if p in set(self.cube[d].dropna())) for p in parts]
+        mask = (self.cube[dims[0]] == parts[0]) & (self.cube[dims[1]] == parts[1])
+        mine = self.cube[mask].groupby("day")["ledger_revenue"].sum().reindex(self.days, fill_value=0)
+        rest = self.cube[~mask].groupby("day")["ledger_revenue"].sum().reindex(self.days, fill_value=0)
+        pre = self.days < pd.Timestamp(onset)
+        return float(max(0.0, rest[~pre].sum() * mine[pre].sum() / rest[pre].sum() - mine[~pre].sum()))

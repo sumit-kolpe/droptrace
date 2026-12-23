@@ -67,7 +67,8 @@ DIRECT_QUESTION = Config(tag_notes=False, name="direct_question")
 
 
 def _clean(value: Any) -> str | None:
-    v = str(value or "").strip()
+    v = re.sub(r"\s*[+&,]\s*", "+", str(value or "").strip())
+    v = re.sub(r"(device|channel|region|department|payment_method)\s*[:=]\s*", "", v)  # "channel:organic" means organic
     return None if v.lower() in ("", "none", "null", "n/a", "all") else v
 
 
