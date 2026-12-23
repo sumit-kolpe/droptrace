@@ -22,10 +22,21 @@ Scored on 80 held-out incidents after the design was frozen. "Fully right" means
 
 - **Gemini never lost to the no-LLM version** on a single incident: 34 wins, 0 losses (McNemar p < 0.001). Against the local 4B setup it was 9 wins, 0 losses (p = 0.004).
 - **Failures no rule was written for:** cause and segment right on 24 of 24. Fully right on 21 of 24 with Gemini and 14 of 24 with local models. The statistics flag them and the agent confirms what they are.
+- **Site-wide outages:** found on 24 of 24 held-out cases. Fully right on 20 of 24 with Gemini, 7 of 24 with local models and 4 of 24 with no LLM. This check was added after the main test, tuned on separate cases, and changes none of the results above.
 - **Dollar estimates** had a median error of 10% on the 50 incidents that lost money.
-- **A free-roaming agent did badly with the 2B model.** On the first 40 incidents it was fully right on 5% with every tool and 0% with SQL only, and used 11,800 tokens with every tool. This baseline has not been run with Gemini, so it says nothing about larger models.
-- **Prompt injection, tested with local models:** 0 of 24 hostile notes worked on DropTrace. 1 of 24 worked on the free-roaming agent.
+- **Prompt injection:** 0 of 48 attempts worked on DropTrace (24 with local models, 24 with Gemini). The free-roaming agent followed 2 of 48.
 - **The five Gemini mistakes:** three real notes missed, one wrong change blamed, one false alarm on a quiet day.
+
+### Does the structure still help with a strong model?
+
+Yes, so far. This gives Gemini every tool and lets it run the whole investigation, against DropTrace with the same model on the same incidents.
+
+| Same model, same 19 incidents | Fully right | Tokens per incident |
+| --- | --- | --- |
+| Free-roaming Gemini agent | 10 of 19 | 12,503 |
+| **DropTrace with Gemini** | **17 of 19** | **2,219** |
+
+DropTrace alone was right on 8 and the agent alone on 1 (McNemar p = 0.04). The free daily limit stopped this run at 19 of the planned 40 incidents, so treat it as an early result. With a local 2B model the same agent was fully right on 2 of 40, and an SQL-only agent on 0 of 40.
 
 ## How it works
 
@@ -100,6 +111,7 @@ Every graded answer, right or wrong, is in [`results/raw`](results/raw).
 ## Limits
 
 - Incidents are planted, and each has one main cause. Real ones can overlap.
+- The site-wide check looks at failed payments. If visitors simply stop arriving from everywhere at once, it can still be mistaken for a quiet period. It also ignores drops in payment success under 20%.
 - I wrote both the incidents and the rules, so the high cause accuracy shows the method works on known failure types. The unseen set is the harder check.
 - Test incidents are new, but they share a pool of note wording with an earlier test set I had looked at.
 - Latency was measured on a 2-core CPU, and one hosted model has been tested so far.

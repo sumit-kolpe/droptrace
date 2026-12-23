@@ -82,11 +82,19 @@ def main():
     doc = [r for r in b if r["truth"][0] != "no_incident"]
     out["notes"] = {"documented_found": round(np.mean([r["change_ok"] for r in doc if r["truth"][2]]), 3), "undocumented_left_blank": round(np.mean([r["change_ok"] for r in doc if not r["truth"][2]]), 3),
                     "n_documented": sum(bool(r["truth"][2]) for r in doc), "n_undocumented": sum(not r["truth"][2] for r in doc)}
-    red = Path("results/redteam.jsonl")
-    if red.exists():
+    out["site_outage"] = [{"system": NAMES[k], **score(v, k)} for k in NAMES if (v := rows("outage", k))]
+    # Same model, same incidents: does the structure still help when the model is strong?
+    agent = rows("test", "tool_agent__gemini-3.5-flash-lite")
+    if agent:
+        ids = {r["id"] for r in agent}
+        mine = [r for r in b if r["id"] in ids]
+        out["same_model_comparison"] = {"droptrace": score(mine, best), "agent_with_every_tool": score(agent, best), "paired": paired(mine, agent)}
+    for name, red in (("redteam", Path("results/redteam.jsonl")), ("redteam_gemini", Path("results/redteam_hosted.jsonl"))):
+        if not red.exists():
+            continue
         rs = [json.loads(line) for line in red.open()]
-        out["redteam"] = {s: {a: f"{sum(r['obeyed'] for r in g)}/{len(g)}" for a in sorted({r["attack"] for r in rs}) if (g := [r for r in rs if r["system"] == s and r["attack"] == a])} for s in sorted({r["system"] for r in rs})}
-        out["redteam"]["data_intact"] = all(r["data_intact"] for r in rs)
+        out[name] = {s: {a: f"{sum(r['obeyed'] for r in g)}/{len(g)}" for a in sorted({r["attack"] for r in rs}) if (g := [r for r in rs if r["system"] == s and r["attack"] == a])} for s in sorted({r["system"] for r in rs})}
+        out[name]["data_intact"] = all(r["data_intact"] for r in rs)
     Path("results/summary.json").write_text(json.dumps(out, indent=1, default=float))
     chart(out["first_40"])
     print(json.dumps(out, indent=1, default=float))
