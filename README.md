@@ -29,14 +29,14 @@ Scored on 80 held-out incidents after the design was frozen. "Fully right" means
 
 ### Does the structure still help with a strong model?
 
-Yes, so far. This gives Gemini every tool and lets it run the whole investigation, against DropTrace with the same model on the same incidents.
+Yes. This gives Gemini every tool and lets it run the whole investigation, against DropTrace with the same model on the same 40 incidents.
 
-| Same model, same 19 incidents | Fully right | Tokens per incident |
-| --- | --- | --- |
-| Free-roaming Gemini agent | 10 of 19 | 12,503 |
-| **DropTrace with Gemini** | **17 of 19** | **2,219** |
+| Same model, same 40 incidents | Fully right | 95% interval | Tokens per incident |
+| --- | --- | --- | --- |
+| Free-roaming Gemini agent | 23 of 40 | 42% to 72% | 13,262 |
+| **DropTrace with Gemini** | **37 of 40** | 80% to 97% | **2,162** |
 
-DropTrace alone was right on 8 and the agent alone on 1 (McNemar p = 0.04). The free daily limit stopped this run at 19 of the planned 40 incidents, so treat it as an early result. With a local 2B model the same agent was fully right on 2 of 40, and an SQL-only agent on 0 of 40.
+DropTrace alone was right on 15 and the agent alone on 1 (McNemar p < 0.001), with 84% fewer tokens. DropTrace with small local models also got 32 of 40 on the same incidents. With a local 2B model the free-roaming agent was fully right on 2 of 40, and an SQL-only agent on 0 of 40.
 
 ## How it works
 

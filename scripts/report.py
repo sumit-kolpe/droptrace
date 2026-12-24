@@ -17,6 +17,7 @@ NAMES = {
     "tool_agent__gemma4-e2b": "2B agent with every tool", "verified_agent__gemma4-e2b": "2B agent + verifier + note reader",
     "direct_question__gemma4-e2b": "DropTrace v1, one direct question", "droptrace__gemma4-e2b": "DropTrace v2, 2B model reads notes",
     "droptrace__gemma4-e2b+q35-4b": "DropTrace v2, 4B model reads notes",
+    "tool_agent__gemini-3.5-flash-lite": "Gemini agent with every tool",
     "droptrace__gemini-3.5-flash-lite": "DropTrace v2, Gemini Flash-Lite",
 }
 
